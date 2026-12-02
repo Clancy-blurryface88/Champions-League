@@ -148,7 +148,7 @@ export function ScoreboardStrip({ cards, myPreds = [] }) {
   );
 }
 
-function RankCard({ row, index, total, isInitial, isMe, onOpen }) {
+export function RankCard({ row, index, total, isInitial, isMe, onOpen }) {
   const delta = row.officialRank - row.liveRank;
   const rankFromBottom = total - 1 - index;
   const cardDelay   = isInitial ? Math.pow(rankFromBottom, 1.4) * 0.13 + (row.liveRank === 1 ? 0.2 : 0) : 0;
@@ -164,9 +164,11 @@ function RankCard({ row, index, total, isInitial, isMe, onOpen }) {
   // slide under the card it passes.
   const prevRank = useRef(row.liveRank);
   const moved = useRef(0);
+  const moves = useRef(0); // counts this card's moves, so the overtake moment replays on each one
   if (row.liveRank !== prevRank.current) {
     moved.current = row.liveRank < prevRank.current ? 1 : -1;
     prevRank.current = row.liveRank;
+    moves.current += 1;
   }
 
   // Exact hits right now: a green bar on the name plate's edge (next to the rank).
@@ -186,6 +188,14 @@ function RankCard({ row, index, total, isInitial, isMe, onOpen }) {
       onClick={() => onOpen?.()}
       className="relative cursor-pointer select-none flex"
       style={{ height: 40, marginBottom: 5, zIndex: moved.current > 0 ? 3 : moved.current < 0 ? 1 : 2 }}>
+      {/* the overtake: a card that moved up swells and glows green as it slides over; one that dropped dims for a moment */}
+      <motion.div key={`mv${moves.current}`} className="flex w-full h-full"
+        animate={moves.current === 0 ? {} : moved.current > 0
+          ? { scale: [1, 1.07, 1.07, 1], filter: ['drop-shadow(0 0 0 rgba(74,222,128,0))', 'drop-shadow(0 0 12px rgba(74,222,128,.85))', 'drop-shadow(0 0 12px rgba(74,222,128,.85))', 'drop-shadow(0 0 0 rgba(74,222,128,0))'] }
+          : { opacity: [1, 0.45, 0.45, 1], scale: [1, 0.97, 0.97, 1] }}
+        transition={{ duration: 2.6, times: [0, 0.18, 0.72, 1], ease: 'easeOut' }}>
+      {moves.current > 0 && moved.current > 0 && <motion.span aria-hidden key={`g${moves.current}`} initial={{ opacity: 0.9 }} animate={{ opacity: 0 }} transition={{ delay: 1.8, duration: 0.8 }}
+        style={{ position: 'absolute', top: 0, bottom: 0, left: 79, right: 41, background: 'linear-gradient(90deg,#16a34a,#065f46)', transform: 'skewX(-12deg)', zIndex: 1, pointerEvents: 'none', mixBlendMode: 'screen' }} />}
       <div style={{ width: 38, display: 'grid', placeItems: 'center', background: isMe ? 'linear-gradient(135deg,#22c55e,#00e0ff)' : '#fff', color: isMe ? '#04201d' : '#0a1235', transform: SK, flexShrink: 0 }}>
         <span style={{ transform: UN, fontFamily: "var(--num-font)", fontWeight: 700, fontSize: 26, lineHeight: 1 }}>{row.liveRank}</span>
       </div>
@@ -208,9 +218,11 @@ function RankCard({ row, index, total, isInitial, isMe, onOpen }) {
           <OdometerValue target={row.total} height={20} width={9} decimals={2} trigger={revealed} />
         </span>
       </div>
+      </motion.div>
     </motion.div>
   );
 }
+
 
 // onLive({ live, matchIds }) — after every live pass, once the table has settled: what the signed-in
 // participant earns right now in the matches in play (the live forecast row reads it)
