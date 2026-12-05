@@ -9,6 +9,7 @@ import { Loader2, Upload, Sparkles, Eye, Trash2 } from "lucide-react";
 import TeamFlag from "@/components/TeamFlag";
 import { supabase } from "@/api/supabase";
 import { STAGES, STAGE_LABELS } from "@/config/tournament";
+import ScoreOddsDialog, { analyzeScoringImage, cleanOddsTable } from "./ScoreOddsDialog";
 
 const LogoSelectItem = React.forwardRef(({ children, logoUrl, ...props }, ref) => (
   <SelectItem ref={ref} {...props}>
@@ -33,21 +34,7 @@ export default function MatchFormDialog({ open, onOpenChange, match, rounds, log
     setAnalyzing(true);
     setAnalyzeError('');
     try {
-      const base64 = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => resolve(e.target.result.split(',')[1]);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-      const res = await fetch('/api/analyze-scoring', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ imageBase64: base64, mediaType: file.type || 'image/jpeg' }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.success) throw new Error(data.error || 'שגיאה בניתוח');
-      // "Any other score" isn't in the bookmaker's table — default it to 200.
-      setOddsTable({ ...data.scoring, other: Number(data.scoring?.other) > 0 ? data.scoring.other : 200 });
+      setOddsTable(await analyzeScoringImage(file));
       setShowOddsPopup(true);
     } catch (err) {
       setAnalyzeError(err.message);
@@ -57,17 +44,14 @@ export default function MatchFormDialog({ open, onOpenChange, match, rounds, log
   };
 
   const saveOddsTable = async () => {
-    // 'other' ריק (המשתמש לא מילא אותו ידנית) — לא לשמור מפתח עם מחרוזת ריקה,
-    // כי חישוב הניקוד עושה score_odds.other ?? 0 ומחרוזת ריקה "עוקפת" את ה-??.
-    const cleanOddsTable = { ...oddsTable };
-    if (cleanOddsTable.other === '') delete cleanOddsTable.other;
+    const cleaned = cleanOddsTable(oddsTable);
 
     // שמירה מיידית ל-DB אם זהו משחק קיים — עם בדיקת שגיאה/RLS אמיתית, כי
     // update() בלי select() מחזיר "הצלחה" גם אם 0 שורות התעדכנו בפועל.
     if (match?.id) {
       const { data, error } = await supabase
         .from('matches')
-        .update({ score_odds: cleanOddsTable })
+        .update({ score_odds: cleaned })
         .eq('id', match.id)
         .select();
       if (error || !data?.length) {
@@ -75,7 +59,7 @@ export default function MatchFormDialog({ open, onOpenChange, match, rounds, log
         return;
       }
     }
-    setFormData(prev => ({ ...prev, score_odds: cleanOddsTable }));
+    setFormData(prev => ({ ...prev, score_odds: cleaned }));
     setShowOddsPopup(false);
   };
 
@@ -380,89 +364,7 @@ export default function MatchFormDialog({ open, onOpenChange, match, rounds, log
         </div>
         
         {/* Odds Table Popup - nested Dialog to avoid Radix pointer-events blocking */}
-        <Dialog open={showOddsPopup} onOpenChange={setShowOddsPopup}>
-          <DialogContent className="bg-slate-800 border-slate-600 text-white sm:max-w-2xl max-h-[80vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-yellow-400" />
-                טבלת אודס — בדוק ואשר
-              </DialogTitle>
-            </DialogHeader>
-
-            {oddsTable && (
-              <>
-                <div className="grid grid-cols-3 gap-3 mb-4">
-                  {/* Column 1: Home wins */}
-                  <div>
-                    <div className="text-center font-bold text-white bg-slate-600 rounded py-1.5 mb-2 text-sm tracking-wider">1</div>
-                    <div className="space-y-1">
-                      {Object.entries(oddsTable)
-                        .filter(([score]) => { if (score === 'other') return false; const [h, a] = score.split(':').map(Number); return h > a; })
-                        .sort(([ka], [kb]) => { const [ah, aa] = ka.split(':').map(Number); const [bh, ba] = kb.split(':').map(Number); return (ah + aa) - (bh + ba) || ah - bh; })
-                        .map(([score, odds]) => (
-                          <div key={score} className="flex justify-between items-center bg-slate-700 rounded px-2 py-1.5">
-                            <span className="text-slate-300 text-sm font-mono">{score}</span>
-                            <input type="number" step="0.5" value={odds}
-                              onChange={e => setOddsTable(prev => ({ ...prev, [score]: parseFloat(e.target.value) || 0 }))}
-                              className="w-14 text-right bg-slate-600 text-yellow-400 font-bold rounded px-1 py-0.5 text-sm" />
-                          </div>
-                        ))}
-                    </div>
-                  </div>
-
-                  {/* Column X: Draws */}
-                  <div>
-                    <div className="text-center font-bold text-white bg-slate-600 rounded py-1.5 mb-2 text-sm tracking-wider">X</div>
-                    <div className="space-y-1">
-                      {Object.entries(oddsTable)
-                        .filter(([score]) => { if (score === 'other') return false; const [h, a] = score.split(':').map(Number); return h === a; })
-                        .sort(([ka], [kb]) => { const [ah] = ka.split(':').map(Number); const [bh] = kb.split(':').map(Number); return ah - bh; })
-                        .map(([score, odds]) => (
-                          <div key={score} className="flex justify-between items-center bg-slate-700 rounded px-2 py-1.5">
-                            <span className="text-slate-300 text-sm font-mono">{score}</span>
-                            <input type="number" step="0.5" value={odds}
-                              onChange={e => setOddsTable(prev => ({ ...prev, [score]: parseFloat(e.target.value) || 0 }))}
-                              className="w-14 text-right bg-slate-600 text-yellow-400 font-bold rounded px-1 py-0.5 text-sm" />
-                          </div>
-                        ))}
-                    </div>
-                  </div>
-
-                  {/* Column 2: Away wins */}
-                  <div>
-                    <div className="text-center font-bold text-white bg-slate-600 rounded py-1.5 mb-2 text-sm tracking-wider">2</div>
-                    <div className="space-y-1">
-                      {Object.entries(oddsTable)
-                        .filter(([score]) => { if (score === 'other') return false; const [h, a] = score.split(':').map(Number); return h < a; })
-                        .sort(([ka], [kb]) => { const [ah, aa] = ka.split(':').map(Number); const [bh, ba] = kb.split(':').map(Number); return (ah + aa) - (bh + ba) || aa - ba; })
-                        .map(([score, odds]) => (
-                          <div key={score} className="flex justify-between items-center bg-slate-700 rounded px-2 py-1.5">
-                            <span className="text-slate-300 text-sm font-mono">{score}</span>
-                            <input type="number" step="0.5" value={odds}
-                              onChange={e => setOddsTable(prev => ({ ...prev, [score]: parseFloat(e.target.value) || 0 }))}
-                              className="w-14 text-right bg-slate-600 text-yellow-400 font-bold rounded px-1 py-0.5 text-sm" />
-                          </div>
-                        ))}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex justify-between items-center bg-slate-700 rounded px-3 py-2 mb-4">
-                  <span className="text-slate-300 text-sm font-mono">אחר (Any other score)</span>
-                  <input type="number" step="0.5" value={oddsTable['other'] ?? ''}
-                    placeholder="הזן ידנית"
-                    onChange={e => setOddsTable(prev => ({ ...prev, other: e.target.value === '' ? '' : parseFloat(e.target.value) || 0 }))}
-                    className="w-20 text-right bg-slate-600 text-yellow-400 font-bold rounded px-1 py-0.5 text-sm placeholder:text-slate-400 placeholder:text-xs" />
-                </div>
-              </>
-            )}
-
-            <DialogFooter>
-              <Button variant="outline" size="sm" className="border-slate-600" onClick={() => setShowOddsPopup(false)}>ביטול</Button>
-              <Button size="sm" className="bg-green-600 hover:bg-green-500" onClick={saveOddsTable}>שמור לטבלה</Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        <ScoreOddsDialog open={showOddsPopup} onOpenChange={setShowOddsPopup} table={oddsTable} onChange={setOddsTable} onSave={saveOddsTable} />
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} className="border-slate-600">Cancel</Button>

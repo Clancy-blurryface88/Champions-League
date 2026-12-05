@@ -14,6 +14,12 @@ import MatchFormDialog from "./MatchFormDialog";
 import { LoaderBar } from "../ui/LoaderBar";
 import { loadLeagueTableOverride, saveLeagueTableOverride } from "@/utils/standingsOverride";
 import { STAGES } from "@/config/tournament";
+import { AllMatchesTable, OneMatchCarousel, ResultDialog } from "./MatchesBulkEdit";
+import { cleanOddsTable } from "./ScoreOddsDialog";
+
+const toFloat = (v) => (v === '' || v === null || v === undefined) ? 0 : parseFloat(v) || 0;
+const sameOdds = (a, b) => JSON.stringify(cleanOddsTable(a) ?? null) === JSON.stringify(cleanOddsTable(b) ?? null);
+const VIEWS = [['list', 'רשימה'], ['table', 'כל המשחקים'], ['one', 'משחק אחד']];
 
 // Is a match's scoring entered? The 8 market point fields plus the exact-score
 // table from the image (when it's there it replaces exact_score_points, which
@@ -47,13 +53,18 @@ export default function AdminMatches() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedMatch, setSelectedMatch] = useState(null);
   const [selectedRoundFilter, setSelectedRoundFilter] = useState("");
+  const [view, setView] = useState('list');
+  // unsaved edits of the table / one-match views: { [matchId]: { field: value } }
+  const [drafts, setDrafts] = useState({});
+  const [savingAll, setSavingAll] = useState(false);
+  const [resultMatch, setResultMatch] = useState(null);
 
   useEffect(() => {
     loadData();
   }, []);
 
-  const loadData = async () => {
-    setLoading(true);
+  const loadData = async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const [matchesData, roundsData, logosData] = await Promise.all([
         Match.list('-match_date'),
@@ -97,7 +108,7 @@ export default function AdminMatches() {
     if (window.confirm("Are you sure you want to delete this match? This will also delete related predictions.")) {
       try {
         await Match.delete(matchId);
-        loadData();
+        loadData(true);
       } catch (error) {
         console.error("Error deleting match:", error);
         alert("שגיאה במחיקת המשחק: " + (error?.message || JSON.stringify(error)));
@@ -126,12 +137,80 @@ export default function AdminMatches() {
       }
 
       setIsDialogOpen(false);
-      loadData();
+      loadData(true);
       return savedMatch;
     } catch (error) {
       console.error("Error saving match:", error);
       alert("שגיאה בשמירת המשחק: " + (error?.message || JSON.stringify(error)));
     }
+  };
+
+  // ----- drafts of the table / one-match views -----
+  const isDirty = (match, key) => {
+    const d = drafts[match.id];
+    if (!d || !(key in d)) return false;
+    return key === 'score_odds' ? !sameOdds(d[key], match[key]) : toFloat(d[key]) !== toFloat(match[key]);
+  };
+  const setField = (id, key, value) => {
+    const match = matches.find((m) => m.id === id);
+    setDrafts((prev) => {
+      const next = { ...prev, [id]: { ...prev[id], [key]: value } };
+      const same = key === 'score_odds' ? sameOdds(value, match[key]) : toFloat(value) === toFloat(match[key]);
+      if (same) delete next[id][key];
+      if (!Object.keys(next[id]).length) delete next[id];
+      return next;
+    });
+  };
+  const dirtyIds = Object.keys(drafts);
+  const dirtyFields = dirtyIds.reduce((n, id) => n + Object.keys(drafts[id]).length, 0);
+
+  // Same rules as the edit dialog: points become numbers (empty = 0), the
+  // exact-score table is cleaned, and the match is marked for recalculation.
+  const handleSaveAll = async () => {
+    setSavingAll(true);
+    const failed = [];
+    for (const id of dirtyIds) {
+      const updates = { is_score_calculated: false };
+      for (const [key, value] of Object.entries(drafts[id])) {
+        updates[key] = key === 'score_odds' ? cleanOddsTable(value) : toFloat(value);
+      }
+      try {
+        await Match.update(id, updates);
+        setDrafts((prev) => { const next = { ...prev }; delete next[id]; return next; });
+      } catch (error) {
+        const m = matches.find((x) => x.id === id);
+        failed.push(`${m?.team_a} - ${m?.team_b}: ${error?.message || JSON.stringify(error)}`);
+      }
+    }
+    await loadData(true);
+    setSavingAll(false);
+    if (failed.length) alert('שגיאה בשמירת חלק מהמשחקים:\n' + failed.join('\n'));
+  };
+  const handleDiscardAll = () => {
+    if (window.confirm('לבטל את כל השינויים שלא נשמרו?')) setDrafts({});
+  };
+
+  useEffect(() => {
+    if (!dirtyIds.length) return;
+    const warn = (e) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirtyIds.length]);
+
+  const handleSaveResult = async (data) => {
+    const saved = await handleSave(data);
+    if (saved) setResultMatch(null);
+  };
+
+  // The table / one-match views open on one round: the round of the next match
+  // still to be played (or the last round), unless a round is already picked.
+  const switchView = (next) => {
+    if (next !== 'list' && !selectedRoundFilter) {
+      const upcoming = [...matches].filter((m) => !m.is_finished).sort((a, b) => (a.match_date > b.match_date ? 1 : -1))[0];
+      const roundId = upcoming?.round_id || [...rounds].sort((a, b) => (b.order ?? 0) - (a.order ?? 0))[0]?.id;
+      if (roundId) setSelectedRoundFilter(roundId);
+    }
+    setView(next);
   };
 
   // פונקציית סינון המשחקים
@@ -151,9 +230,11 @@ export default function AdminMatches() {
   }
 
   const filteredMatches = getFilteredMatches();
+  const byDate = [...filteredMatches].sort((a, b) => (a.match_date > b.match_date ? 1 : a.match_date < b.match_date ? -1 : (a.order ?? 0) - (b.order ?? 0)));
+  const roundName = rounds.find((r) => r.id === selectedRoundFilter)?.name;
 
   return (
-    <div className="space-y-6">
+    <div className={'space-y-6' + (dirtyIds.length ? ' pb-24' : '')}>
       <div className="flex justify-between items-center">
         <h2 className="text-xl font-bold text-white">Manage Matches</h2>
         <Button
@@ -163,6 +244,15 @@ export default function AdminMatches() {
           <Plus className="w-4 h-4 mr-2" />
           Add Match
         </Button>
+      </div>
+
+      <div dir="rtl" className="inline-flex rounded-xl bg-slate-800/80 border border-slate-700 p-1 gap-1">
+        {VIEWS.map(([id, label]) => (
+          <button key={id} type="button" onClick={() => switchView(id)}
+            className={`px-4 h-9 rounded-lg text-sm font-semibold transition-colors ${view === id ? 'bg-blue-600 text-white shadow' : 'text-slate-300 hover:bg-slate-700/70'}`}>
+            {label}
+          </button>
+        ))}
       </div>
 
       {/* רכיב סינון לפי מחזור */}
@@ -183,7 +273,14 @@ export default function AdminMatches() {
         </Select>
       </div>
 
-      <div className="space-y-4">
+      {view === 'table' && (
+        <AllMatchesTable matches={byDate} drafts={drafts} isDirty={isDirty} setField={setField} onResult={setResultMatch} />
+      )}
+      {view === 'one' && (
+        <OneMatchCarousel matches={byDate} drafts={drafts} isDirty={isDirty} setField={setField} onResult={setResultMatch} roundName={roundName} />
+      )}
+
+      {view === 'list' && <div className="space-y-4">
         {filteredMatches.map((match, index) => (
           <motion.div
             key={match.id}
@@ -271,8 +368,28 @@ export default function AdminMatches() {
             </Card>
           </motion.div>
         ))}
-      </div>
+      </div>}
       
+      {resultMatch && (
+        <ResultDialog match={resultMatch} onClose={() => setResultMatch(null)} onSave={handleSaveResult} />
+      )}
+
+      {dirtyIds.length > 0 && (
+        <div dir="rtl" className="fixed bottom-0 inset-x-0 z-40 px-3 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 bg-slate-950/85 backdrop-blur border-t border-amber-400/40">
+          <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
+            <div className="text-sm text-amber-200">
+              {dirtyFields === 1 ? 'שינוי אחד' : <><span className="font-bold">{dirtyFields}</span> שינויים</>}{dirtyIds.length === 1 ? ' במשחק אחד' : <> ב־<span className="font-bold">{dirtyIds.length}</span> משחקים</>}
+            </div>
+            <div className="flex gap-2">
+              <Button variant="outline" className="border-slate-600 bg-transparent text-slate-200" onClick={handleDiscardAll} disabled={savingAll}>בטל</Button>
+              <Button className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold" onClick={handleSaveAll} disabled={savingAll}>
+                {savingAll ? 'שומר…' : 'שמור הכל'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {isDialogOpen && (
           <MatchFormDialog
               open={isDialogOpen}
