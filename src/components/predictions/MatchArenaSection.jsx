@@ -505,27 +505,31 @@ function useLineups(teamA, teamB) {
   return lineups;
 }
 
-// a few short facts before the match, written on the server: [{ side: 'home'|'away', kind, head, body }]
-// Off until api/football.js has its source=news route: without it the request falls through to the
-// matches handler and pulls UEFA's data for nothing. The panel shows once this is on.
-const NEWS_ENABLED = false;
+// a few short facts before the match, written on the server (api/_news.js, only for matches in the
+// next 4 days): [{ side: 'home'|'away', kind, head, body }]. The team names ride along for the demo's mock.
+const NEWS_ENABLED = true;
 
-function useMatchNews(teamA, teamB) {
+function useMatchNews(match) {
   const [news, setNews] = useState(null);
+  const { id, team_a: teamA, team_b: teamB } = match;
   useEffect(() => {
-    if (!NEWS_ENABLED) return undefined;
+    if (!NEWS_ENABLED || !id) return undefined;
     let cancelled = false;
-    fetch(`/api/football?source=news&a=${encodeURIComponent(teamA?.trim() || '')}&b=${encodeURIComponent(teamB?.trim() || '')}`)
+    fetch(`/api/football?source=news&id=${id}&a=${encodeURIComponent(teamA?.trim() || '')}&b=${encodeURIComponent(teamB?.trim() || '')}`)
       .then((r) => r.json())
       .then((d) => { if (!cancelled && d.items?.length) setNews(d.items); })
       .catch(() => {});
     return () => { cancelled = true; };
-  }, [teamA, teamB]);
+  }, [id, teamA, teamB]);
   return news;
 }
 
-const NEWS_TOPIC = { 'חסרים': 'חסרים', 'השעיה': 'השעיות', 'שערים': 'שערים', 'כושר': 'כושר', 'חוץ': 'משחקי חוץ', 'בית': 'משחקי בית', 'מה על הכף': 'מה על הכף' };
+const NEWS_TOPIC = { 'חסרים': 'חוסרים', 'השעיה': 'השעיות', 'שערים': 'שערים', 'כושר': 'כושר', 'חוץ': 'משחקי חוץ', 'בית': 'משחקי בית', 'מה על הכף': 'מה על הכף' };
 const tint = (hex, o) => `${hex}${Math.round(o * 255).toString(16).padStart(2, '0')}`;
+// both columns in the same order, so the topics face each other: the home team's home games
+// opposite the away team's away games, then missing players, suspensions, form, goals, the table
+const NEWS_ORDER = { 'בית': 0, 'חוץ': 0, 'חסרים': 1, 'השעיה': 2, 'כושר': 3, 'שערים': 4, 'מה על הכף': 5 };
+const newsRank = (n) => NEWS_ORDER[n.kind] ?? 9;
 
 // the facts in two columns under the header's two plates (home left, away right, as the plates
 // are drawn): each team's crest large in the background, every fact titled by its topic in white,
@@ -535,23 +539,26 @@ function NewsColumns({ items, match, at = 0.85 }) {
     <div dir="ltr" className="grid grid-cols-2 gap-2.5">
       {[['home', match.team_a, match.team_a_logo], ['away', match.team_b, match.team_b_logo]].map(([side, name, logo]) => {
         const color = getTeamColor(name?.trim(), side === 'home' ? '#2f7bff' : '#ff7a1a');
-        const list = items.filter((n) => n.side === side);
+        const list = items.filter((n) => n.side === side).sort((x, y) => newsRank(x) - newsRank(y));
         return (
           <motion.div key={side} dir="rtl" initial={{ opacity: 0, x: side === 'home' ? -18 : 18 }} animate={{ opacity: 1, x: 0 }}
             transition={{ delay: at + (side === 'away' ? 0.08 : 0), duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
             className="relative min-w-0 overflow-hidden rounded-xl p-3" style={{ background: tint(color, 0.12), border: `1px solid ${tint(color, 0.4)}` }}>
             <motion.img src={logo} alt={name} initial={{ opacity: 0, scale: 1.2 }} animate={{ opacity: 0.09, scale: 1 }} transition={{ delay: at + 0.15, duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
               className="pointer-events-none absolute -left-8 -top-5 h-36 w-36 object-contain" />
-            <div className="relative space-y-3.5">
-              {list.map((n, i) => {
-                return (
-                  <motion.div key={i} className="relative pr-2.5" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: at + 0.2 + i * 0.14, duration: 0.45, ease: [0.22, 1, 0.36, 1] }}>
+            <div className="relative">
+              {list.map((n, i) => (
+                <React.Fragment key={i}>
+                  {/* a hairline between topics, soft gold fading out at both ends */}
+                  {i > 0 && <motion.div aria-hidden className="my-3 h-px" style={{ background: 'linear-gradient(90deg, transparent, rgba(230,200,122,0.32) 30%, rgba(230,200,122,0.32) 70%, transparent)' }}
+                    initial={{ opacity: 0, scaleX: 0.4 }} animate={{ opacity: 1, scaleX: 1 }} transition={{ delay: at + 0.15 + i * 0.14, duration: 0.5, ease: [0.22, 1, 0.36, 1] }} />}
+                  <motion.div className="relative pr-2.5" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: at + 0.2 + i * 0.14, duration: 0.45, ease: [0.22, 1, 0.36, 1] }}>
                     <motion.span aria-hidden className="absolute inset-y-0 right-0 w-[2px]" style={{ background: color, transformOrigin: 'top' }} initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ delay: at + 0.25 + i * 0.14, duration: 0.5, ease: [0.22, 1, 0.36, 1] }} />
-                    <div className="text-[21px] leading-none text-white" style={{ fontFamily: 'Karantina, sans-serif', fontWeight: 700 }}>{NEWS_TOPIC[n.kind] || n.kind}</div>
+                    <div className="text-[17px] leading-none" style={{ fontFamily: 'Karantina, sans-serif', fontWeight: 700, color: '#e6c87a' }}>{NEWS_TOPIC[n.kind] || n.kind}</div>
                     <p className="mt-1.5 text-[12px] leading-[1.5] text-slate-200"><b className="font-bold text-white">{n.head}.</b> {n.body}</p>
                   </motion.div>
-                );
-              })}
+                </React.Fragment>
+              ))}
             </div>
           </motion.div>
         );
@@ -566,7 +573,7 @@ export default function MatchArenaSection({ match, allMatches, loading, onClose,
   const formB = useMemo(() => getTeamForm(allMatches, match.team_b), [allMatches, match.team_b]);
   const hasForm = formA.played > 0 || formB.played > 0;
   const lineups = useLineups(match.team_a, match.team_b);
-  const news = useMatchNews(match.team_a, match.team_b);
+  const news = useMatchNews(match);
   useModalBackButtonOnMount(onClose);
 
   const tabs = [

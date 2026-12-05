@@ -24,7 +24,7 @@ function teamNames(team) {
 // names as the DB spells them -> as UEFA does ("Manchaster City" is the DB's spelling and the
 // rest of the app relies on it, so it is translated here rather than renamed)
 const DB_ALIASES = { 'manchaster city': 'manchester city' };
-const uefaName = (name) => { const n = name.trim().toLowerCase(); return DB_ALIASES[n] || n; };
+export const uefaName = (name) => { const n = name.trim().toLowerCase(); return DB_ALIASES[n] || n; };
 
 function resolveTeam(teams, name) {
   const n = uefaName(name);
