@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ליגת האלופות LIVE</title>
+<link rel="stylesheet" href="tv.css">
+<link rel="stylesheet" href="overlay.css">
+<link rel="stylesheet" href="settings.css">
+<link rel="stylesheet" href="main-layouts.css">
+<link rel="stylesheet" href="designs.css">
+<link rel="stylesheet" href="extras.css">
+</head>
+<body>
+<div id="stage">
+  <!-- full screen -->
+  <section id="full">
+    <header class="top">
+      <div class="brand">
+        <img class="brand-cup" src="img/ch-trophy.webp" alt="">
+        <div class="brand-text">
+          <div class="live-word"><span class="dot"></span>LIVE</div>
+          <div class="sub" id="statusLine">טוען…</div>
+        </div>
+      </div>
+      <img class="logo-mid" src="img/ch-logo.png" alt="Champions League">
+      <div class="actions">
+        <button id="btnOverlay" class="btn tgl" aria-pressed="false"><span>מסך צף</span><i class="sw-mini"><i></i></i></button>
+        <button id="btnPip" class="btn ghost">▣ חלון קטן</button>
+        <button id="btnSettings" class="btn ghost"><span class="gear">⚙</span> הגדרות</button>
+        <div class="clock" id="clock">--:--</div>
+      </div>
+    </header>
+    <main class="cols">
+      <aside class="col matches-col">
+        <h2 class="col-title">משחקים</h2>
+        <div id="matchList"></div>
+      </aside>
+      <section class="col board-col">
+        <h2 class="col-title">טבלת הניחושים <span class="hint" id="boardHint"></span></h2>
+        <div id="needFull"></div>
+        <div id="sbFull"></div>
+        <div id="board" class="board"></div>
+      </section>
+      <aside class="col preds-col">
+        <h2 class="col-title">ניחושים</h2>
+        <div id="focusMatch"></div>
+        <div id="predList"></div>
+        <div class="legend"><span><i class="lg exact"></i>תוצאה מדויקת</span><span><i class="lg dir"></i>כיוון</span><span><i class="lg miss"></i>לא פוגע</span></div>
+      </aside>
+    </main>
+  </section>
+
+  <!-- settings: tabs across the top, one subject per tab -->
+  <section id="settings">
+    <div class="st-box">
+      <div class="st-head"><span class="gear">⚙</span><h2>הגדרות</h2><span class="st-hint">חזור בשלט · סגירה</span></div>
+      <div class="st-tabs" id="stTabs">
+        <button data-t="place">מיקום</button>
+        <button data-t="look">כללי</button>
+        <button data-t="me">אני</button>
+      </div>
+
+      <div class="st-panel" data-t="place">
+        <div class="st-block">
+          <h3>איך מוצג</h3>
+          <div class="seg" id="segView"><button data-v="split">טבלה ותוצאות</button><button data-v="cube">כרטיס אחד מתחלף</button><button data-v="clock">שעון שנפתח</button></div>
+          <div class="st-sub"><span>כרטיס אחד: בשקט המשחקים, בשער מי ניחש מה ואז הטבלה. שעון שנפתח: בשקט רק הדקה, ובשער הכרטיס נפתח.</span></div>
+          <div class="st-sub" id="subPill"><span>בזמן שקט מוצג</span>
+            <div class="seg" id="segPill"><button data-x="min">הדקה</button><button data-x="ring">טבעת זמן</button><button data-x="ball">סמל הכדור</button><button data-x="bar">פס התקדמות</button><button data-x="rotate">תוצאה מתחלפת</button><button data-x="live">תג LIVE</button><button data-x="ticker">טיקר תוצאות</button><button data-x="big">דקה ענקית</button><button data-x="none">כלום</button></div>
+            <span>כלום: אין שום דבר על המסך, והכרטיס נפתח רק כשיש שער</span></div>
+        </div>
+        <div class="st-block">
+          <h3 id="lblT">הטבלה</h3>
+          <div class="seg" id="segTPos"><button data-p="br">ימין למטה</button><button data-p="bc">למטה באמצע</button><button data-p="bl">שמאל למטה</button></div>
+        </div>
+        <div class="st-block" id="blkS">
+          <h3>התוצאות</h3>
+          <div class="seg" id="segSPos"><button data-p="br">ימין למטה</button><button data-p="bc">למטה באמצע</button><button data-p="bl">שמאל למטה</button></div>
+          <div class="st-sub"><span>ביחד עם הטבלה רק למטה באמצע, כשני פסים</span></div>
+          <div class="st-sub" id="subCol"><span>איך מוצגות</span>
+            <div class="seg" id="segSMode"><button data-m="list">כל המשחקים</button><button data-m="one">משחק אחד מתחלף</button></div></div>
+          <div class="st-sub" id="subTick"><span>הפס</span>
+            <div class="seg" id="segTick"><button data-v="0">לא נע</button><button data-v="1">נע (טיקר)</button></div>
+            <span id="tickWhatLbl">מה מוצג</span>
+            <div class="seg" id="segTickMode"><button data-k="scores">תוצאות</button><button data-k="preds">משחק וניחושים</button></div></div>
+          <div class="st-sub"><span>בזמן שקט</span>
+            <div class="seg" id="segSQuiet"><button data-q="">מוצגות תמיד</button><button data-q="clock">שעון משחק</button></div>
+            <span id="goalLbl">כשיש שער נפתח</span>
+            <div class="seg" id="segGoalShow"><button data-g="one">רק המשחק של השער</button><button data-g="all">כל המשחקים</button></div></div>
+        </div>
+      </div>
+
+      <div class="st-panel" data-t="look">
+        <div class="st-row"><div class="st-label"><b>גודל המסך הצף</b><small>הטבלה והתוצאות יחד</small></div>
+          <div class="seg" id="segSize"><button data-s="s">קטן</button><button data-s="m">בינוני</button><button data-s="ml">בינוני-גדול</button><button data-s="l">גדול</button></div></div>
+        <div class="st-row"><div class="st-label"><b>ניקוד הערב ליד השם</b><small>ה-+ הירוק שמראה כמה כל משתתף הרוויח הערב</small></div><button class="sw" id="swBonus" aria-pressed="true"><i></i></button></div>
+        <div class="st-row"><div class="st-label"><b>מצב תצוגה</b><small>הדגמה מריצה מחדש את ערב המשחקים האחרון</small></div>
+          <div class="seg"><button id="segLive">חי</button><button id="segDemo">הדגמה</button></div></div>
+      </div>
+
+      <div class="st-panel" data-t="me">
+        <div class="st-row col"><div class="st-label"><b>מי אני</b><small>השורה שלך מודגשת בטבלה</small></div><div class="seg wrapme" id="segMe"></div></div>
+        <div class="st-row"><div class="st-label"><b>מה אני צריך</b><small>מתחת לטבלה: איזה שער מקפיץ אותך ואיזה מוריד (דורש "מי אני")</small></div><button class="sw" id="swNeed" aria-pressed="false"><i></i></button></div>
+        <div class="st-row"><div class="st-label"><b>הניחושים שלי לפני הפתיחה</b><small>לפני שריקת הפתיחה, במקום הטבלה: מה ניחשת לכל משחק הערב ושעון עד הפתיחה (דורש "מי אני")</small></div><button class="sw" id="swMine" aria-pressed="true"><i></i></button></div>
+      </div>
+
+      <button class="btn st-close" id="stClose">סגור</button>
+    </div>
+  </section>
+
+  <section id="ov"></section>
+  <!-- floating panel -->
+  <section id="panel">
+    <div class="p-head">
+      <img src="img/ch-trophy.webp" alt="">
+      <div class="p-title"><span class="dot"></span>LIVE</div>
+      <div class="p-sub" id="pStatus"></div>
+    </div>
+    <div id="pMatch"></div>
+    <div id="pBoard" class="board compact"></div>
+  </section>
+</div>
+<div id="goalToast"><div class="g-word" dir="ltr">GOAL!</div><div class="g-team" id="goalTeam"></div></div>
+<script src="tv.js"></script>
+</body>
+</html>

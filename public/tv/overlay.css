@@ -1,0 +1,120 @@
+/* ── floating screen layouts (over the broadcast) ── */
+#ov { display: none; }
+body.ov-mode #stage { width: 1920px; height: 1080px; background: none; }
+body.ov-mode #panel { display: none; }
+body.ov-mode #ov { display: block; position: absolute; inset: 0; }
+.grp { position: absolute; display: flex; gap: 12px; align-items: flex-start; }
+.grp.tr { top: 28px; right: 28px; } .grp.tl { top: 28px; left: 28px; }
+.grp.br { bottom: 28px; right: 28px; align-items: flex-end; } .grp.bl { bottom: 28px; left: 28px; align-items: flex-end; }
+.grp.top { top: 18px; left: 50%; transform: translateX(-50%); } .grp.bottom { bottom: 22px; left: 28px; right: 28px; justify-content: center; }
+.grp.colstack { flex-direction: column; align-items: stretch; }
+.ov-card { background: var(--panel-bg); border: 1px solid var(--card-line); border-radius: 18px; box-shadow: 0 10px 34px rgba(0,0,0,.45); }
+body.t2 .ov-card { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.ov-table { width: 400px; padding: 14px; }
+.ov-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.ov-head img { height: 36px; } .ov-head b { font-family: var(--num); font-weight: 900; font-size: 28px; letter-spacing: .06em; }
+.ov-head .dot { width: 10px; height: 10px; }
+.ov-tag { margin-inline-start: auto; font-size: 15px; color: #94a3b8; }
+.ov-scores { padding: 10px; display: flex; gap: 8px; }
+.ov-scores.col { flex-direction: column; width: 200px; }
+.ov-scores.hrow { flex-direction: row; align-items: center; }
+.ov-scores.wrap { flex-wrap: wrap; max-width: 720px; justify-content: flex-end; }
+.ov-scores.grid { display: grid; grid-template-columns: 1fr 1fr; }
+.sc { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 50px; padding: 0 10px; background: rgba(255,255,255,.07); border-radius: 12px; border: 1px solid rgba(255,255,255,.10); }
+.ov-scores.hrow .sc { width: 168px; flex-shrink: 0; }
+.sc img { width: 34px; height: 34px; object-fit: contain; }
+.sc b { direction: ltr; font-family: var(--num); font-weight: 900; font-size: 32px; letter-spacing: .04em; }
+.sc i { position: absolute; top: -3px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 11px; font-weight: 700; color: #4ade80; }
+.no-scores .ov-scores, .no-scores #faceB { display: none !important; }
+/* 8: one band — the table as a row of chips, scores beside it */
+.grp.band { align-items: stretch; }
+.ov-band { display: flex; align-items: center; gap: 8px; padding: 10px 14px; }
+.ov-band .ov-head { margin: 0 0 0 6px; }
+.bchip { display: flex; align-items: center; height: 48px; }
+.brk { width: 36px; height: 48px; display: grid; place-items: center; background: var(--rank-bg); color: var(--rank-fg); font-family: var(--num); font-weight: 900; font-size: 28px; border-radius: 0 10px 10px 0; }
+.bnm { padding: 0 10px; height: 48px; display: flex; align-items: center; background: var(--name-bg); font-size: 19px; font-weight: 700; max-width: 120px; overflow: hidden; white-space: nowrap; }
+.bpt { padding: 0 10px; height: 48px; display: flex; align-items: center; background: var(--pts-bg); font-family: var(--num); font-weight: 900; font-size: 24px; direction: ltr; border-radius: 10px 0 0 10px; }
+.bchip.ex .bnm { box-shadow: inset -4px 0 0 #4ade80; }
+.band .ov-scores.hrow .sc { width: 150px; }
+/* 9: one card that turns between table and scores */
+.grp.flip { display: grid; }
+.grp.flip .face { grid-area: 1 / 1; transition: opacity .6s, transform .6s cubic-bezier(.23,1,.32,1); }
+.grp.flip .face.off { opacity: 0; transform: translateY(12px) scale(.97); }
+.grp.flip .ov-scores.col { width: 400px; }
+.grp.flip .ov-scores.col .sc { height: 58px; }
+/* 10: minimal — five rows and the scores as a thin line inside the card */
+.grp.mini .ov-table { width: 360px; }
+.ov-scores.tiny { padding: 0 0 10px; flex-wrap: wrap; gap: 6px; }
+.ov-scores.tiny .sc { width: 104px; height: 38px; padding: 0 6px; }
+.ov-scores.tiny .sc img { width: 24px; height: 24px; } .ov-scores.tiny .sc b { font-size: 22px; } .ov-scores.tiny .sc i { display: none; }
+.grp.band { flex-direction: column; align-items: center; gap: 8px; }
+.band .ov-scores.hrow { flex-wrap: nowrap; }
+.band .ov-scores.hrow .sc { width: 138px; }
+.grp.top .ov-scores.hrow .sc { width: 150px; }
+.sc { flex-shrink: 0; } .sc b { white-space: nowrap; }
+/* narrower tables: the names are short, so the name plate doesn't need the room */
+.ov-table { width: 300px; }
+.grp.mini .ov-table { width: 280px; }
+.board.compact .row .pt { width: 88px; }
+.board.compact .row .nm { padding: 0 10px; }
+.grp.flip .ov-scores.col { width: 300px; }
+/* size of the floating screen (settings: small / medium / large), each group shrinks toward its own corner */
+.grp { scale: var(--ovs, 1); }
+.grp.tr { transform-origin: top right; } .grp.tl { transform-origin: top left; } .grp.br { transform-origin: bottom right; } .grp.bl { transform-origin: bottom left; }
+.grp.top { transform-origin: top center; } .grp.bottom { transform-origin: bottom center; }
+/* 11: the one band, at the top */
+.grp.topband { top: 18px; left: 28px; right: 28px; justify-content: center; transform-origin: top center; }
+/* the app's compact live scoreboard (LiveLeaderboard's ScoreboardStrip) */
+.sbg { display: grid; gap: 3px; margin: 0 auto 10px; }
+.sbc { background: #0a1235; border: 1px solid rgba(255,255,255,.1); border-top: 3px solid #3b82f6; transition: background .4s, border-color .4s, box-shadow .4s; }
+.sbc.lit { background: rgba(232,196,106,.14); border-top-color: #e8c46a; box-shadow: 0 0 14px rgba(232,196,106,.55); }
+.sbc .ln { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 0 6px; height: 30px; }
+.sbc .ln + .ln { border-top: 1px solid rgba(255,255,255,.07); }
+.sbc img { width: 22px; height: 22px; object-fit: contain; }
+.sbc b { font-family: var(--num); font-weight: 900; font-size: 21px; line-height: 1; }
+.sbc.lit b { color: #e8c46a; }
+.no-scores .sb { display: none; }
+/* middle of the left / right edge */
+.grp.ml { left: 28px; top: 50%; translate: 0 -50%; transform-origin: left center; }
+.grp.mr { right: 28px; top: 50%; translate: 0 -50%; transform-origin: right center; }
+/* 19: three rows and the scoreboard */
+.grp.mini3 .ov-table { width: 280px; }
+.ov-scores.wrap2 { flex-wrap: wrap; max-width: 1060px; justify-content: center; }
+.grp.top .ov-scores.hrow .sc, .grp.bottom .ov-scores.hrow .sc { width: 160px; }
+/* the small window (PiP): the table card with the scoreboard fills it, no size setting, no margins */
+body.pip #stage { width: 300px; height: 534px; background: #060b22; }
+body.pip .grp { position: static; scale: 1; translate: none; transform: none; display: block; }
+body.pip .ov-card { width: 300px; height: 534px; border-radius: 0; border: 0; box-shadow: none; padding: 10px 10px 0; }
+body.pip .ov-head { margin-bottom: 6px; } body.pip .sbg { margin-bottom: 8px; }
+body.pip .ov-card { overflow: hidden; }
+/* the scoreboard in one row: in a narrow card each match stands upright — home logo, home goals, away goals, away logo */
+.ov-card .sbg { gap: 3px; }
+.ov-card .sbc .ln { flex-direction: column; height: auto; padding: 4px 0 2px; gap: 3px; justify-content: center; }
+.ov-card .sbc .ln + .ln { flex-direction: column-reverse; padding: 2px 0 4px; }
+.ov-card .sbc img { width: 20px; height: 20px; }
+.ov-card .sbc b { font-size: 19px; }
+/* "scores inside the table": a wider card, so the upright match cards breathe */
+body:not(.pip) .ov-table.sbcard { width: 400px; }
+body:not(.pip) .ov-table.sbcard .sbc img { width: 26px; height: 26px; } body:not(.pip) .ov-table.sbcard .sbc b { font-size: 22px; }
+/* match strips (top / bottom): always one row, at any size — the chips shrink instead of wrapping */
+.ov-scores.wrap2, .ov-scores.hrow.wrap { flex-wrap: nowrap; max-width: none; }
+.grp.top .ov-scores.hrow .sc, .grp.bottom .ov-scores.hrow .sc, .band .ov-scores.hrow .sc { flex: 0 1 160px; min-width: 0; }
+.ov-scores.hrow .sc img { flex-shrink: 0; }
+/* sizes: the table and the scores each by their own setting (zoom keeps each group packed and in its corner) */
+.grp { scale: 1; }
+.grp .ov-table, .grp .ov-band { zoom: var(--ovt, .82); }
+.grp .ov-scores { zoom: var(--ovsc, .82); }
+body.pip .grp .ov-table { zoom: 1; }
+/* top / bottom centre */
+.grp.tc { top: 18px; left: 50%; translate: -50% 0; flex-direction: column; align-items: center; }
+.grp.bc { bottom: 22px; left: 50%; translate: -50% 0; flex-direction: column-reverse; align-items: center; }
+.grp.tc .ov-scores.hrow, .grp.bc .ov-scores.hrow { flex-wrap: nowrap; } .grp.tc .ov-scores.hrow .sc, .grp.bc .ov-scores.hrow .sc { flex: 0 1 160px; min-width: 0; }
+/* background transparency of the floating cards (settings: opaque / normal / see-through / very see-through) */
+.grp .ov-card { background: linear-gradient(180deg, rgba(20,40,70,var(--ova, .62)), rgba(8,20,40,var(--ova, .62))); }
+.grp .sbc { background: rgba(10,18,53,calc(var(--ova, .62) + .2)); }
+html.a-x .grp .ov-card { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); box-shadow: none; }
+/* the minute gets its own line above the score, so it never covers it */
+.sc { height: 58px; }
+.sc b { margin-top: 13px; }
+.sc i { top: 3px; line-height: 1; }
+.sd3 .sc b { margin-top: 14px; padding: 2px 8px; }

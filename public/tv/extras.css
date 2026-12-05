@@ -1,0 +1,413 @@
+/* ── your row, "what do I need", the low-cover modes, the ticker, big logos ── */
+/* your row: a gold edge and a gold rank */
+.no-bonus .row .bonus { display: none; }
+
+/* what do I need */
+.ov-need { margin-top: 8px; display: flex; flex-direction: column; gap: 5px; }
+.ov-need:empty { display: none; }
+.need-head { font-size: 15px; color: #cbd5e1; } .need-head b { color: #facc15; font-family: var(--num); font-size: 19px; }
+.need { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; font-size: 16px; font-weight: 700; line-height: 1.2; }
+.need img { width: 26px; height: 26px; object-fit: contain; flex-shrink: 0; }
+.need b { font-family: var(--num); font-size: 1.1em; }
+.need.up { background: rgba(34,197,94,.18); color: #bbf7d0; border-inline-start: 4px solid #22c55e; }
+.need.down { background: rgba(239,68,68,.16); color: #fecaca; border-inline-start: 4px solid #ef4444; }
+.need.same { background: rgba(255,255,255,.06); color: #94a3b8; font-weight: 400; }
+#needFull { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+#needFull .need { font-size: 21px; padding: 9px 14px; } #needFull .need img { width: 34px; height: 34px; } #needFull .need-head { font-size: 19px; }
+
+/* low-cover modes; "peek" = something just happened */
+html.hide-auto #ov, html.hide-fade #ov { transition: opacity .5s; }
+html.hide-auto:not(.peek) #ov { opacity: 0; }
+html.hide-fade:not(.peek) #ov .has-table .ov-table, html.hide-fade:not(.peek) #ov .has-table .ov-band { opacity: .3; }
+html.hide-tab:not(.peek) #ov .grp:not(.tabgrp) { display: none; }
+html.hide-tab.peek #ov .tabgrp { display: none; }
+.ov-tab { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 999px; zoom: var(--ovt, .82); font-size: 18px; white-space: nowrap; }
+.ov-tab b { font-family: var(--num); font-weight: 900; font-size: 22px; letter-spacing: .05em; }
+.ov-tab span b { color: #facc15; font-size: 20px; }
+.ov-tab .tp { font-family: var(--num); font-weight: 900; font-size: 22px; direction: ltr; }
+.ov-tab .dot { width: 10px; height: 10px; }
+
+/* the ticker: one row that keeps running left to right */
+.grp.bc.tick { left: 28px; right: 28px; translate: none; }
+.ov-scores.ticker { zoom: 1 !important; display: block; overflow: hidden; width: 100%; padding: 8px 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.tk-run { display: flex; width: max-content; direction: ltr; zoom: var(--ovsc, .82); animation: tk linear infinite; }
+.tk-run .sc { flex: 0 0 auto; width: 170px; margin-right: 10px; }
+@keyframes tk { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+
+/* big logos in the score chips (as in scores design 2, only the logo size) */
+.biglogo .sc { height: 66px; }
+.biglogo .sc img { width: 46px; height: 46px; }
+.biglogo .ov-scores.hrow .sc, .biglogo .tk-run .sc { width: 196px; flex-basis: 196px; }
+.biglogo .ov-scores.col { width: 230px; }
+/* the ticker: three copies in a row, moving one copy's width to the right; chips read right to left like the rest */
+.tk-run { direction: rtl; animation-name: tk3; }
+@keyframes tk3 { from { transform: translateX(calc(-100% / 3)); } to { transform: translateX(0); } }
+.tk-run .sc { direction: rtl; }
+/* one match at a time: a bigger chip, dots for which one of how many */
+.ov-scores.one { display: flex; flex-direction: column; align-items: center; gap: 8px; width: auto !important; }
+.sc.big1 { width: 300px !important; height: 92px; padding: 0 16px; flex: none !important; }
+.sc.big1 img { width: 64px; height: 64px; }
+.sc.big1 b { font-size: 50px; margin-top: 16px; }
+.sc.big1 i { font-size: 15px; top: 5px; }
+.sc.big1.lit { background: rgba(232,196,106,.2); border-color: #e8c46a; box-shadow: 0 0 18px rgba(232,196,106,.5); }
+.one-dots { display: flex; gap: 6px; } .one-dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.3); }
+.one-dots i.on { background: #fff; }
+/* scores as an icon: a small ball and the number of matches; on a goal it opens */
+.ov-scores.iconmode { width: auto !important; flex-direction: column; align-items: center; gap: 8px; background: transparent !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; }
+.sc-icon { display: flex; align-items: center; gap: 10px; padding: 9px 16px; border-radius: 999px; background: rgba(10,18,53,.85); border: 1px solid rgba(255,255,255,.18); }
+.sc-icon .ball { font-size: 26px; line-height: 1; } .sc-icon b { font-family: var(--num); font-weight: 900; font-size: 28px; }
+.sc-icon .dot { width: 10px; height: 10px; }
+.scorer { font-size: 20px; font-weight: 700; color: #fde68a; text-align: center; padding: 6px 14px; border-radius: 10px; background: rgba(10,18,53,.85); white-space: nowrap; }
+.scorer b { color: #fff; font-family: var(--num); font-size: 24px; letter-spacing: .02em; }
+/* score chip: the minute sits right above the score in one centred column, the logos never shrink or spill */
+.sc { overflow: hidden; }
+.sc img { flex-shrink: 0; object-fit: contain; }
+.sc .mid { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; gap: 2px; flex: 1 1 auto; min-width: 0; }
+.sc .mid i { position: static !important; transform: none !important; top: auto !important; left: auto !important; display: block; }
+.sc .mid b { margin-top: 0 !important; }
+/* big logos: the chip keeps its natural width, so the logo stays inside its frame */
+.biglogo .sc { height: 66px; width: auto !important; flex: 0 0 auto !important; padding: 0 10px; gap: 10px; }
+.biglogo .ov-scores.col .sc { width: 100% !important; }
+.biglogo .tk-run .sc { width: auto !important; }
+.sc.big1 .mid i { font-size: 15px; }
+/* ticker with predictions: the match, then a chip per participant (green exact, yellow direction, red miss) */
+.tkm { display: flex; align-items: center; gap: 8px; margin-right: 10px; }
+.tkm .sc { margin-right: 4px; }
+.pc { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 12px; border-radius: 10px; background: rgba(255,255,255,.07); border-bottom: 3px solid #64748b; white-space: nowrap; }
+.pc span { font-size: 18px; font-weight: 700; } .pc b { direction: ltr; font-family: var(--num); font-weight: 900; font-size: 22px; }
+.pc.exact { border-color: #22c55e; background: rgba(34,197,94,.18); } .pc.dir { border-color: #eab308; background: rgba(234,179,8,.12); } .pc.miss { border-color: #ef4444; }
+.tsep { width: 3px; height: 40px; background: rgba(250,204,21,.6); border-radius: 2px; margin: 0 14px; }
+/* the ticker's run is anchored at its left edge and slides right by one copy, whatever its length */
+.ov-scores.ticker { position: relative; height: calc(var(--tkh, 60px) * var(--ovsc, .82) + 16px); }
+.biglogo .ov-scores.ticker { --tkh: 68px; }
+.tk-run { position: absolute; left: 0; top: 8px; }
+.sc-icon.clock b { color: #4ade80; direction: ltr; min-width: 2.2em; text-align: center; }
+/* quiet state: a line at the screen's edge (ט26) */
+html.hide-edge:not(.peek) #ov .grp.has-table { display: none; }
+.edgeline { position: absolute; top: 6%; bottom: 6%; width: 6px; border-radius: 3px; background: rgba(255,255,255,.14); transition: opacity .4s; }
+.edgeline.right { right: 0; } .edgeline.left { left: 0; }
+html.hide-edge.peek .edgeline { opacity: 0; }
+.edgeline .tk { position: absolute; left: 0; right: 0; height: 3px; margin-top: -1.5px; background: rgba(255,255,255,.45); transition: top .8s cubic-bezier(.77,0,.175,1); }
+.edgeline .tk.lead { background: #fff; }
+.edgeline .mk { position: absolute; left: -2px; right: -2px; height: 9%; transform: translateY(-50%); border-radius: 4px; background: #f5c542; box-shadow: 0 0 14px #f5c542, 0 0 4px #f5c542; transition: top .8s cubic-bezier(.77,0,.175,1); }
+.grp.tc.tick { left: 28px; right: 28px; translate: none; }
+.grp.band .ov-scores.ticker { width: 1260px; align-self: center; }
+
+.board.compact .row.me .name { font-size: 15px; }
+/* a still strip: one match, then everyone’s predictions for it; a soft fade when it moves on to the next match */
+.pgm { display: flex; align-items: center; gap: 8px; }
+.pgm.enter { animation: pgm-in .45s cubic-bezier(.23,1,.32,1); }
+@keyframes pgm-in { from { opacity: 0; transform: translateY(6px); } }
+/* the overtake: the row going up swells and lights green over the one it passes, which dims; a short line says who passed whom */
+.row.ovt-up { z-index: 6; animation: ovt-lift 2.6s cubic-bezier(.23,1,.32,1); }
+.row.ovt-up .nm { background: linear-gradient(90deg, #16a34a, #065f46) !important; transition: background .3s; }
+.row.ovt-down { z-index: 1; animation: ovt-sink 2.6s cubic-bezier(.23,1,.32,1); }
+@keyframes ovt-lift { 0% { scale: 1; } 18%, 72% { scale: 1.14; filter: drop-shadow(0 0 14px rgba(61,220,132,.85)); } 100% { scale: 1; } }
+@keyframes ovt-sink { 0% { opacity: 1; } 18%, 72% { opacity: .45; scale: .96; } 100% { opacity: 1; scale: 1; } }
+.ov-table, .board-col { position: relative; }
+.ovt-flag { position: absolute; z-index: 8; white-space: nowrap; padding: 7px 14px; border-radius: 10px; background: rgba(8,14,40,.94); border-inline-start: 4px solid #3ddc84; font-size: 17px; font-weight: 700; color: #fff; opacity: 0; translate: 0 -6px; pointer-events: none; transition: opacity .3s, translate .3s cubic-bezier(.23,1,.32,1); }
+.ovt-flag b, .ovt-flag .a { color: #3ddc84; }
+.ov-table .ovt-flag { top: 8px; left: 8px; right: 8px; text-align: center; white-space: normal; }
+.board-col .ovt-flag { top: -6px; left: 0; font-size: 22px; }
+.ovt-flag.show { opacity: 1; translate: 0 0; }
+@media (prefers-reduced-motion: reduce) { .row.ovt-up, .row.ovt-down { animation: none; } }
+/* "my predictions tonight" (before kickoff) */
+.ov-table.mine-mode #ovBoard, .ov-table.mine-mode .ov-need, .ov-table.mine-mode .sb { display: none; }
+.ov-table:not(.mine-mode) .mine-wrap { display: none; }
+.mine { display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+.mine .mh b { font-size: 19px; }
+.mine .cd { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 0; border-radius: 8px; background: rgba(76,195,255,.12); color: #7dd3fc; font-weight: 700; }
+.mine .cd .d { font-size: 22px; color: #fff; }
+.mine .mm { display: grid; grid-template-columns: 1fr auto 1fr auto; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 8px; }
+.mine .mm:nth-child(odd) { background: rgba(255,255,255,.05); }
+.mine .mm .t { display: flex; align-items: center; gap: 5px; font-family: var(--num); font-weight: 800; font-size: 16px; white-space: nowrap; overflow: hidden; min-width: 0; }
+.mine .mm .t.a { justify-content: flex-end; }
+.mine .mm img { width: 20px; height: 20px; object-fit: contain; flex-shrink: 0; }
+.mine .mm .sc { font-size: 20px; padding: 0 6px; border-radius: 6px; background: #f5c542; color: #1c1300; }
+.mine .mm.miss .sc { background: rgba(255,255,255,.18); color: #fff; }
+.mine .mm .tm { color: #94a3b8; font-size: 13px; direction: ltr; }
+.mine .warn { padding: 5px 8px; border-radius: 8px; background: rgba(255,77,94,.15); color: #ffc2c8; font-weight: 700; text-align: center; }
+.board-col .ovt-flag, .preds-col .mine { font-size: 20px; }
+.preds-col .mine .mm .t { font-size: 22px; } .preds-col .mine .mm .sc { font-size: 26px; } .preds-col .mine .mm img { width: 30px; height: 30px; }
+
+/* ── smooth on the TV: no live blur behind moving things, GPU-friendly motion ── */
+/* background blur is redrawn every frame anything moves above the broadcast — the heaviest thing on a TV's GPU */
+body.ov-mode *, body.pip * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+body.ov-mode .ov-card { background: linear-gradient(180deg, rgba(20,40,70,calc(var(--ova, .62) + .2)), rgba(8,20,40,calc(var(--ova, .62) + .2))); }
+/* the ticker: its own GPU layer, moved with translate3d; soft edges drawn by two still fades instead of a mask */
+.ov-scores.ticker { -webkit-mask-image: none !important; mask-image: none !important; contain: layout paint; }
+.ov-scores.ticker::before, .ov-scores.ticker::after { content: ''; position: absolute; top: 0; bottom: 0; width: 70px; z-index: 2; pointer-events: none; }
+.ov-scores.ticker::before { left: 0; background: linear-gradient(90deg, rgba(10,22,44,.95), rgba(10,22,44,0)); }
+.ov-scores.ticker::after { right: 0; background: linear-gradient(270deg, rgba(10,22,44,.95), rgba(10,22,44,0)); }
+.tk-run { will-change: transform; backface-visibility: hidden; transform: translate3d(0, 0, 0); animation-name: tk3d !important; animation-timing-function: linear !important; }
+@keyframes tk3d { from { transform: translate3d(-33.3333%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+/* table rows: each on its own layer, so a move or an overtake doesn't repaint the rest */
+.row { will-change: transform; backface-visibility: hidden; }
+/* the overtake without a moving shadow filter (expensive): the glow is a still shadow that fades in and out */
+@keyframes ovt-lift { 0% { scale: 1; } 18%, 72% { scale: 1.12; } 100% { scale: 1; } }
+.row.ovt-up .nm { box-shadow: 0 0 16px rgba(61,220,132,.8); }
+/* nothing pulses forever on the floating screen */
+body.ov-mode .dot { animation: none; }
+
+/* ── the goal moment on the floating table: banner, the gold digit, a cube to the predictions and back ── */
+.gm-pers { perspective: 2200px; zoom: var(--ovt, .82); }
+.gm-pers .ov-table { zoom: 1; }
+.gm-cube { display: grid; position: relative; }
+.gm-cube > .ov-card { grid-area: 1 / 1; }
+.gm-back { visibility: hidden; padding: 14px; align-self: stretch; }
+.gm-3d .gm-cube { transform-style: preserve-3d; transform: translateZ(calc(var(--hz) * -1)); transition: transform 1s cubic-bezier(.7,0,.2,1); }
+.gm-3d .gm-front { transform: translateZ(var(--hz)); backface-visibility: hidden; }
+.gm-3d .gm-back { visibility: visible; backface-visibility: hidden; transform: rotateY(90deg) translateZ(var(--hz)); }
+.gm-3d.gm-sl .gm-back { transform: rotateY(-90deg) translateZ(var(--hz)); }
+.gm-turn .gm-cube { transform: translateZ(calc(var(--hz) * -1)) rotateY(-90deg); }
+.gm-turn.gm-sl .gm-cube { transform: translateZ(calc(var(--hz) * -1)) rotateY(90deg); }
+.gm-bn { position: absolute; top: 10px; left: 14px; right: 14px; height: 50px; display: flex; z-index: 9; opacity: 0; pointer-events: none; }
+.gm-sl .gm-bn { flex-direction: row-reverse; }
+.gm-tab { position: relative; z-index: 2; width: 100%; flex-shrink: 0; background: #d0021b; color: #fff; transform: skewX(-12deg); display: grid; place-items: center; transition: width .55s cubic-bezier(.77,0,.175,1); }
+.gm-tab span { transform: skewX(12deg); font: 900 34px/1 var(--num); letter-spacing: .05em; transition: font-size .55s cubic-bezier(.77,0,.175,1); }
+.gm-plate { flex: 1; min-width: 0; overflow: hidden; margin-inline-start: -16px; padding-inline-start: 16px; display: flex; align-items: center; justify-content: center; background: linear-gradient(90deg, #1a2a78, #0e1850); border: 1px solid rgba(255,255,255,.2); transform: skewX(-12deg); }
+.gm-sl .gm-plate { margin-inline-start: 0; padding-inline-start: 0; margin-inline-end: -16px; padding-inline-end: 16px; }
+.gm-ln, .gm-mh { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.gm-plate .gm-ln { transform: skewX(12deg); }
+.gm-ln img, .gm-mh img { width: 26px; height: 26px; object-fit: contain; }
+.gm-sc { font: 900 27px/1 var(--num); direction: ltr; unicode-bidi: isolate; display: inline-flex; padding: 2px 7px; background: rgba(0,0,0,.35); border-radius: 6px; }
+.gm-ln i, .gm-mh i { font: 700 15px var(--num); font-style: normal; color: #4ade80; }
+.gm-s2 .gm-tab { width: 70px; } .gm-s2 .gm-tab span { font-size: 21px; }
+.gm-s1.gm-sr .gm-bn { animation: gmInR .5s cubic-bezier(.77,0,.175,1) both; } .gm-s1.gm-sl .gm-bn { animation: gmInL .5s cubic-bezier(.77,0,.175,1) both; }
+.gm-out.gm-sr .gm-bn { animation: gmOutR .45s cubic-bezier(.77,0,.175,1) both !important; } .gm-out.gm-sl .gm-bn { animation: gmOutL .45s cubic-bezier(.77,0,.175,1) both !important; }
+@keyframes gmInR { from { opacity: 1; clip-path: inset(0 0 0 100%); } to { opacity: 1; clip-path: inset(0); } }
+@keyframes gmInL { from { opacity: 1; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0); } }
+@keyframes gmOutR { from { opacity: 1; clip-path: inset(0); } to { opacity: 1; clip-path: inset(0 0 0 100%); } }
+@keyframes gmOutL { from { opacity: 1; clip-path: inset(0); } to { opacity: 1; clip-path: inset(0 100% 0 0); } }
+.gm-s1 .gm-tab span { animation: gmPulse .9s .35s ease-out; }
+@keyframes gmPulse { 30% { transform: skewX(12deg) scale(1.18); } }
+.gm-fd { position: relative; display: inline-block; perspective: 120px; }
+.gm-fd b { display: inline-block; font: inherit; backface-visibility: hidden; transition: transform .26s cubic-bezier(.55,0,.75,.2); }
+.gm-fd .n { position: absolute; left: 0; top: 0; color: #facc15; transform: rotateX(90deg); transition: transform .36s cubic-bezier(.2,.9,.3,1.25) .26s; }
+.gm-s3 .gm-fd .o { transform: rotateX(-90deg); } .gm-s3 .gm-fd .n { transform: none; }
+.gm-sc .gd { color: #facc15; }
+.gm-mh { justify-content: center; height: 36px; margin-bottom: 10px; } .gm-mh .gm-sc { font-size: 30px; }
+.gm-r { height: 44px; display: flex; margin-bottom: 6px; }
+.gm-k { transform: skewX(-12deg); display: flex; align-items: center; justify-content: center; background: #0a1235; border: 1px solid rgba(255,255,255,.14); flex-shrink: 0; position: relative; overflow: hidden; }
+.gm-k > span { transform: skewX(12deg); position: relative; }
+.gm-k + .gm-k { margin-inline-start: 5px; }
+.gm-nm { flex: 1; min-width: 0; justify-content: flex-start; padding: 0 12px; font-size: 19px; font-weight: 700; white-space: nowrap; }
+.gm-r.ex .gm-nm::before { content: ''; position: absolute; inset: 0; background: linear-gradient(270deg, rgba(74,222,128,.5), transparent 60%); }
+.gm-ps { width: 104px; }
+.gm-ls { display: flex; align-items: center; gap: 3px; }
+.gm-ps img { width: 20px; height: 20px; object-fit: contain; }
+.gm-ps b { font: 900 23px/1 var(--num); direction: ltr; unicode-bidi: isolate; }
+.gm-r.ex .gm-ps b { color: #4ade80; }
+.gm-pt { width: 64px; font: 700 16px var(--num); color: #b9c2d6; }
+.gm-pt span { direction: ltr; unicode-bidi: isolate; }
+.gm-turn .gm-r { animation: gmRin .45s cubic-bezier(.23,1,.32,1) both; animation-delay: calc(.75s + var(--i) * 60ms); }
+@keyframes gmRin { from { opacity: 0; transform: translateY(8px); } }
+
+/* ── a darker card everywhere on the floating screen, so nothing is too see-through over a bright picture ── */
+body.ov-mode .ov-card { background: linear-gradient(180deg, rgba(16,32,62,.9), rgba(6,16,36,.92)); }
+body.ov-mode .ov-scores.one .sc, body.ov-mode .ov-scores.iconmode .sc { background: rgba(8,18,40,.92); border-color: rgba(255,255,255,.16); }
+body.ov-mode .sc.big1.lit { background: linear-gradient(180deg, rgba(70,56,12,.95), rgba(36,28,6,.95)); }
+body.ov-mode .sc-icon { background: rgba(8,18,40,.92); }
+/* the scores above the table when both are in the same place */
+.grp.stack { flex-direction: column; gap: 12px; }
+.grp.br.stack { align-items: flex-end; } .grp.bl.stack { align-items: flex-start; } .grp.bc.stack { flex-direction: column; align-items: center; }
+
+/* ── one card: a cube of four sides (matches, predictions, table, matches) ── */
+.oc-pers { perspective: 2200px; zoom: var(--ovt, .82); }
+.oc-pers .ov-table { zoom: 1; }
+.oc-cube { display: grid; position: relative; }
+.oc-face { grid-area: 1 / 1; width: 300px; padding: 14px; align-self: stretch; }
+.oc:not(.oc-3d) .oc-face:not(.oc-m0) { visibility: hidden; }
+.oc-3d .oc-cube { transform-style: preserve-3d; transform: translateZ(-150px) rotateY(var(--ry, 0deg)); transition: transform 1s cubic-bezier(.7,0,.2,1); }
+.oc-3d .oc-face { backface-visibility: hidden; transform: rotateY(calc(var(--k) * 90deg)) translateZ(150px); }
+.oc.bl.oc-3d .oc-face { transform: rotateY(calc(var(--k) * -90deg)) translateZ(150px); }
+.oc.nt, .oc.nt * { transition: none !important; animation: none !important; }
+.oc-mr .oc-mn { width: 54px; font: 700 17px var(--num); color: #4ade80; }
+.oc-mr .oc-pl { flex: 1; } .oc-mr .oc-pl img { width: 28px; height: 28px; }
+.oc-sc { font: 900 26px/1 var(--num); direction: ltr; unicode-bidi: isolate; display: inline-flex; margin-inline: 8px; }
+.oc-mr .oc-pl::before { content: ''; position: absolute; inset: 0; transform: none; background: linear-gradient(270deg, rgba(74,222,128,.55), transparent 70%); opacity: 0; transition: opacity .3s; }
+.oc-lit .oc-mr.goal .oc-pl::before { opacity: 1; }
+.oc-lit .oc-mr.goal .oc-mn { background: #d0021b; color: #fff; }
+.oc-digit .gm-fd .o { transform: rotateX(-90deg); } .oc-digit .gm-fd .n { transform: none; }
+.oc-3d .oc-p .gm-r { animation: gmRin .45s cubic-bezier(.23,1,.32,1) both; animation-delay: calc(.75s + var(--i) * 60ms); }
+.oc-none { color: #9fb0d4; font-size: 18px; padding: 10px 4px; }
+/* the clock: quiet, only the minute; on a goal it turns red and the card opens out of it */
+.ocv-clock { position: absolute; }
+.oc-pill { position: absolute; bottom: 0; display: flex; align-items: center; gap: 12px; padding: 12px 22px; border-radius: 999px; white-space: nowrap; zoom: var(--ovt, .82); transition: opacity .3s, background .3s; z-index: 3; }
+.oc.br .oc-pill { right: 0; } .oc.bl .oc-pill { left: 0; } .oc.bc .oc-pill { left: 50%; translate: -50% 0; }
+.oc-pill b { font: 900 32px var(--num); color: #fff; direction: ltr; } .oc-pill .dot { width: 11px; height: 11px; }
+/* the clock opens into the card and closes back into the clock as one shape:
+   the card's glass grows out of the pill's exact outline (measured), the content fades in once it has room;
+   closing, the content goes first, the glass shrinks back onto the pill, and the pill takes over in place */
+.ocv-clock .oc-pers { opacity: 0; clip-path: inset(var(--cT, calc(100% - 64px)) var(--cR, 0px) var(--cB, 0px) var(--cL, calc(100% - 180px)) round var(--cRad, 32px));
+  transition: clip-path .55s cubic-bezier(.65,0,.35,1), opacity 0s .95s; }
+.ocv-clock.oc-open .oc-pers { clip-path: inset(0 0 0 0 round 18px); opacity: 1; transition: clip-path .65s cubic-bezier(.65,0,.35,1), opacity 0s; }
+/* the content only while the card is open (oc-in comes once the glass has room, and leaves before it shrinks) */
+body.ov-mode .ocv-clock:not(.oc-in):not(.oc-pre) .oc-face > * { opacity: 0 !important; transition: opacity .22s ease-out !important; }
+body.ov-mode .ocv-clock.oc-in .oc-face > .ov-head { transition: opacity .35s ease-out; }
+.ocv-clock .oc-pill { transition: opacity .3s ease-out .5s, background .3s; }
+.ocv-clock.oc-open .oc-pill { opacity: 0; transition: opacity .12s, background .3s; }
+body.ov-mode .ocv-clock.oc-alarm .oc-pill { background: #d0021b !important; } .ocv-clock.oc-alarm .oc-pill b { color: #fff; }
+
+/* the table at the bottom middle: a strip of chips shaped like the score chips */
+.ov-band.chips { padding: 10px; gap: 8px; }
+.tchip { width: auto; min-width: 150px; gap: 10px; }
+.tchip .trk { font-size: 30px; min-width: 26px; text-align: center; color: #fff; margin: 0 !important; }
+.tchip .mid i { position: static; transform: none; color: #fff; font-size: 16px; font-weight: 700; white-space: nowrap; }
+.tchip .mid b { font-size: 26px; }
+.tchip em { font-style: normal; font: 700 15px var(--num); color: #4ade80; direction: ltr; }
+.tchip.ex { box-shadow: inset -4px 0 0 #4ade80; }
+
+/* a moving ticker above the table strip */
+.grp.bc.stack .ov-scores.ticker { width: 1260px; }
+.tchip .mid i { font-size: 19px; } .tchip .mid b { font-size: 28px; }
+
+/* entering 3D happens at once; only the turn animates */
+.grp.gm-nt .gm-cube, .grp.gm-nt .gm-front, .grp.gm-nt .gm-back { transition: none !important; }
+
+/* room around the score between the two logos, the same width in every row so they line up */
+.oc-mr .gm-ls { display: grid; grid-template-columns: 28px 74px 28px; column-gap: 12px; align-items: center; justify-items: center; }
+.oc-sc { margin-inline: 0; justify-content: center; }
+.gm-ps { width: 118px; } .gm-pt { width: 62px; }
+.gm-ps .gm-ls { display: grid; grid-template-columns: 20px 50px 20px; column-gap: 7px; align-items: center; justify-items: center; }
+.gm-ps b { display: inline-flex; justify-content: center; }
+.gm-mh { gap: 14px; } .gm-mh .gm-sc { min-width: 76px; justify-content: center; }
+.gm-ln { gap: 10px; } .gm-plate .gm-ln .gm-sc { min-width: 62px; justify-content: center; }
+
+/* before kickoff the clock stays open as a card with tonight's matches and predictions */
+.ocv-clock.oc-pre .oc-pers { clip-path: none !important; opacity: 1 !important; }
+.ocv-clock.oc-pre .oc-pill { display: none; }
+.oc-m .mine { padding: 0; background: none; border: 0; box-shadow: none; width: auto; }
+
+/* the predictions card's header: the logos and the score centred; under it the scorer and the minute, dropping open */
+.gm-mh { margin-bottom: 4px; }
+.gm-scorer { display: flex; align-items: center; justify-content: center; gap: 10px; height: 30px; margin-bottom: 8px; font-size: 18px; font-weight: 700; color: #eef2fb; overflow: hidden; }
+.gm-scorer i { font: 700 16px var(--num); font-style: normal; color: #4ade80; direction: ltr; }
+.gm-scorer .gm-who { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
+.gm-turn .gm-scorer, .oc-3d .oc-p .gm-scorer { animation: scorerDrop .55s cubic-bezier(.2,.9,.3,1.15) .85s both; }
+@keyframes scorerDrop { from { clip-path: inset(0 0 100% 0); transform: translateY(-14px); opacity: 0; } to { clip-path: inset(0 0 0 0); transform: none; opacity: 1; } }
+
+/* ── the card's look on the floating screen: light gradient frosted glass (picked from the glass demos, #3) ──
+   a frost glow from the top corner over a see-through deep blue; the plates inside are darker glass.
+   No real blur: the floating screen sits over another app and can't blur its picture. */
+body.ov-mode .ov-card { background: linear-gradient(165deg, rgba(255,255,255,.2), rgba(255,255,255,.09) 45%, transparent), linear-gradient(180deg, rgba(36,54,94,.46), rgba(19,30,58,.62)) !important; border: 1px solid rgba(255,255,255,.34) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.49), 0 16px 40px rgba(0,0,0,.45) !important; }
+body.ov-mode .gm-k, body.ov-mode .grp .row:not(.ovt-up) .nm, body.ov-mode .grp .row .pt { background: rgba(4,10,26,.6) !important; border: 1px solid rgba(255,255,255,.18) !important; }
+
+/* ── one card: a goal in the matches side (v3.5) ──
+   the rows are square; one clock for all the matches at the top right, LIVE on the left;
+   on a goal a blue wave runs along the row, the match opens big, the scorer drops open,
+   the other matches fade, the match glides to the top and everyone's predictions drop open under it */
+.oc-m .oc-mr .gm-k, .oc-m .oc-mr .gm-k > span, .oc-m .gl-preds .gm-k, .oc-m .gl-preds .gm-k > span { transform: none; }
+.oc-m .oc-mr .gm-k, .oc-m .gl-preds .gm-k { border-radius: 8px; }
+body.ov-mode #ov .ov-head { padding-inline: 14px; }
+body.ov-mode #ov .ov-head .oc-clk { margin-left: auto; font: 700 22px var(--num); color: #fff; direction: ltr; unicode-bidi: isolate; }
+.oc:not(.oc-pre) .oc-m .oc-mr .oc-mn { display: none; }
+body.ov-mode .oc-mr.goal { position: relative; transition: height .6s cubic-bezier(.83,0,.17,1); }
+body.ov-mode .oc-mr.goal .gm-k::after { content: ''; position: absolute; inset: 0; z-index: 0; opacity: 0; background: linear-gradient(180deg, #2a5cf0, #0f2f8f); transition: opacity .45s .45s; }
+body.ov-mode .oc-mr.goal .gm-k > * { position: relative; z-index: 1; }
+body.ov-mode .gl-h .oc-mr.goal .gm-k::after { opacity: 1; }
+body.ov-mode .oc-mr.goal::after { content: ''; position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: 8px;
+  background: linear-gradient(90deg, transparent, rgba(150,190,255,.95), transparent) no-repeat; background-size: 55% 100%; background-position: 230% 0; }
+body.ov-mode .gl-h .oc-mr.goal::after { animation: glWave 1s cubic-bezier(.83,0,.17,1) both; } @keyframes glWave { to { background-position: -130% 0; } }
+body.ov-mode .gl-g .oc-mr.goal::after { animation: none; opacity: 0; }
+.gl-big { position: absolute; inset: 0; border-radius: 10px; border: 1px solid rgba(160,190,255,.45); background: linear-gradient(180deg, #2f6bff, #0f2f8f 85%);
+  display: flex; flex-direction: column; align-items: center; padding-top: 12px; gap: 3px; opacity: 0; transition: opacity .3s .2s; overflow: hidden; z-index: 3; }
+.gl-g .oc-mr.goal .gm-k { opacity: 0; transition: opacity .2s; }
+.gl-g .oc-mr.goal .gl-big { opacity: 1; }
+body.ov-mode .gl-g .oc-mr.goal { height: 112px; } /* opens once, already tall enough for the scorer */
+.gl-ls { display: grid; grid-template-columns: 50px auto 50px; column-gap: 18px; align-items: center; justify-items: center; }
+.gl-ls img { width: 50px; height: 50px; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0,0,0,.45)); }
+.gl-sc { font: 900 46px/1 var(--num); color: #fff; white-space: nowrap; direction: ltr; unicode-bidi: isolate; } /* home digit beside the home crest, as in the rows */
+.gl-who { height: 28px; margin-top: 8px; overflow: hidden; font: 800 19px var(--txt); color: #fff; white-space: nowrap; }
+.gl-who .gm-who { display: inline-block; transform: translateY(-110%); opacity: 0; transition: transform .5s cubic-bezier(.22,1,.36,1), opacity .3s ease-out; }
+.gl-s .gl-who .gm-who { transform: none; opacity: 1; } /* the scorer drops into its own slot, the box keeps its size */
+body.ov-mode #ocM0 .oc-mr:not(.goal) { overflow: hidden; transition: height .55s cubic-bezier(.83,0,.17,1), margin .55s cubic-bezier(.83,0,.17,1), opacity .3s; }
+body.ov-mode .gl-fade #ocM0 .oc-mr:not(.goal) { opacity: 0; }
+body.ov-mode .gl-up #ocM0 .oc-mr:not(.goal) { height: 0; margin-bottom: 0; opacity: 0; }
+body.ov-mode .gl-up #ocM0 .oc-mr.goal { margin-bottom: 10px; }
+#ocM3 .gl-preds { display: none; }
+body.ov-mode .gl-preds .gm-r { height: 0; margin-bottom: 0; opacity: 0; overflow: hidden; transform: perspective(500px) rotateX(-85deg); transform-origin: 50% 0;
+  transition: height .4s cubic-bezier(.22,1,.36,1), margin .4s cubic-bezier(.22,1,.36,1), opacity .25s, transform .6s cubic-bezier(.22,1,.36,1); transition-delay: calc(.15s + var(--i) * 180ms); }
+body.ov-mode .gl-p .gl-preds .gm-r { height: 44px; margin-bottom: 6px; opacity: 1; transform: perspective(500px) rotateX(0); }
+/* the matches side's header: no trophy; the red dot breathes slowly and softly (opacity only, cheap on the TV) */
+body.ov-mode #ov .ov-head img { display: none; }
+body.ov-mode #ov .ov-head .dot { animation: ocBreathe 2.8s ease-in-out infinite; }
+@keyframes ocBreathe { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+body.ov-mode #ov .ov-head .ov-tag { margin-inline-start: 0; order: -1; margin-inline-end: 10px; }
+
+/* the starball next to the scorer (demo: ball=1) */
+.sball { width: 1.2em; height: 1.2em; object-fit: contain; vertical-align: -0.22em; filter: drop-shadow(0 1px 3px rgba(0,0,0,.45)); }
+body.ov-mode #ocM0 .oc-mr.goal { z-index: 2; } /* the matches drawn into the goal pass under it */
+/* the TV table shows only the order and the points: no exact-score stripe, no hit flash, no green "+points" beside the name */
+body.ov-mode .row .bar, body.ov-mode .row .flash, body.ov-mode .row .bonus { display: none !important; }
+/* with nothing else beside it, the name sits in the middle of its box */
+body.ov-mode .row .nm { justify-content: center; }
+body.ov-mode .row .nm .name { text-align: center; }
+/* a match at half time (HT, orange as in the phone app) or over (FT, grey): a small tag at the row's left end */
+body.ov-mode .oc-m .oc-mr { position: relative; }
+.oc-st { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); z-index: 2; font: 800 14px/1 var(--num); letter-spacing: .5px; padding: 5px 7px 4px; border-radius: 5px; direction: ltr; }
+.oc-st.HT { background: #fb923c; color: #1c0d02; }
+.oc-st.FT { background: rgba(148,163,184,.9); color: #0b1226; }
+.oc-mr.goal .oc-st { opacity: 0; }
+/* a goal taken back (VAR) and a stopped match: red tags, in Hebrew */
+.oc-st.VAR, .oc-st.STOP { background: #dc2626; color: #fff; font: 800 13px/1 var(--txt); letter-spacing: 0; }
+.oc-st.VAR { animation: ocVar 1.2s ease-in-out 3; }
+@keyframes ocVar { 50% { opacity: .55; } }
+/* no answer from the live feed for a while: the clock says "אין עדכון" in amber and the red dot goes grey and still */
+body.ov-stale #ov .oc-clk, body.ov-stale .oc-pill b { color: #fbbf24 !important; font: 800 17px var(--txt) !important; }
+body.ov-stale #ov .ov-head .dot, body.ov-stale .oc-pill .dot { background: #94a3b8 !important; animation: none !important; }
+/* the one card keeps one size in every state (set from tv.js as --ocH); only what is inside changes */
+body.ov-mode .oc:not(.oc-pre) .oc-face { height: var(--ocH, auto); box-sizing: border-box; overflow: hidden; }
+/* the empty tag in the table's header took room and pushed the minute inward: gone, so the minute and LIVE sit where they do on every side */
+body.ov-mode #ov .ov-head .ov-tag:empty { display: none; }
+/* "hidden" (מוסתר): nothing on the screen when nothing happens, not even the clock; a goal opens the card and it folds back into nothing */
+.ocv-hidden .oc-pill { opacity: 0 !important; visibility: hidden !important; }
+.ocv-hidden.oc-pre { display: none; }
+.ocv-hidden:not(.oc-open) .oc-pers { opacity: 0 !important; transition: opacity .35s ease-out .45s !important; }
+.ocv-hidden.oc-open .oc-pers { opacity: 1 !important; transition: opacity .15s ease-out !important; }
+/* the TV table stays clean: an overtake is only the move itself, no green on the row that went up */
+body.ov-mode .row.ovt-up .nm { background: rgba(4,10,26,.6) !important; box-shadow: none !important; }
+/* the small clock's other faces (settings → when quiet): a ring filling to 90, the starball alone, a bar under LIVE, the scores in turn */
+:is(.oc-pill, .pv-pill) .px-ring { position: relative; display: inline-grid; place-items: center; width: 58px; height: 58px; margin: -8px -10px; }
+:is(.oc-pill, .pv-pill) .px-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+:is(.oc-pill, .pv-pill) .px-ring circle { fill: none; stroke-width: 3.4; } :is(.oc-pill, .pv-pill) .px-ring .bg { stroke: rgba(255,255,255,.18); } :is(.oc-pill, .pv-pill) .px-ring .fg { stroke: #e11d48; stroke-linecap: round; transition: stroke-dasharray 1s; }
+:is(.oc-pill, .pv-pill) .px-ring b { font-size: 21px; } :is(.oc-pill, .pv-pill) .px-ring b.sm { font-size: 15px; }
+:is(.oc-pill, .pv-pill) .px-solo { width: 44px; height: 44px; margin: -6px -8px; animation: ocBreathe 2.8s ease-in-out infinite; }
+.oc-pill.px-ball { padding: 14px 18px; }
+:is(.oc-pill, .pv-pill) .px-prog { display: inline-flex; flex-direction: column; gap: 7px; }
+:is(.oc-pill, .pv-pill) .px-prog > span { display: inline-flex; align-items: center; gap: 10px; }
+:is(.oc-pill, .pv-pill) .px-prog i { display: block; height: 4px; border-radius: 2px; background: linear-gradient(90deg, #e11d48 calc(var(--k) * 100%), rgba(255,255,255,.18) 0); direction: ltr; }
+:is(.oc-pill, .pv-pill) .px-ls { display: inline-flex; align-items: center; gap: 10px; }
+:is(.oc-pill, .pv-pill) .px-ls img { width: 32px; height: 32px; object-fit: contain; }
+:is(.oc-pill, .pv-pill) .px-sc { font: 900 30px var(--num); color: #fff; direction: ltr; unicode-bidi: isolate; }
+/* the demo's night starting over: the table jumps back to the start, no move */
+.board.snap .row { transition: none !important; animation: none !important; }
+/* the red broadcast LIVE badge, the scores running through the clock, the minute alone and big */
+:is(.oc-pill, .pv-pill) .px-live { font: 900 22px var(--num); color: #fff; background: #d0021b; padding: 4px 12px; border-radius: 6px; letter-spacing: 1px; margin: -4px -8px; }
+:is(.oc-pill, .pv-pill) .px-mq { display: inline-block; width: 190px; overflow: hidden; direction: ltr; -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+:is(.oc-pill, .pv-pill) .px-mq > span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; animation: pxMq 40s linear infinite; }
+:is(.oc-pill, .pv-pill) .px-mq img { width: 22px; height: 22px; object-fit: contain; } :is(.oc-pill, .pv-pill) .px-mq b { font-size: 20px; } :is(.oc-pill, .pv-pill) .px-mq u { display: inline-block; width: 14px; }
+@keyframes pxMq { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+:is(.oc-pill, .pv-pill) .px-huge { font-size: 42px; }
+
+/* two goals in the same pass: one moment — both rows open a little lower, rise to the top one under the other, one list of predictions for both */
+body.ov-mode .gl-two.gl-g .oc-mr.goal { height: 76px; }
+.gl-two .gl-big { padding-top: 6px; gap: 0; }
+.gl-two .gl-ls { grid-template-columns: 36px auto 36px; column-gap: 14px; }
+.gl-two .gl-ls img { width: 34px; height: 34px; }
+.gl-two .gl-sc { font-size: 32px; }
+.gl-two .gl-who { height: 22px; margin-top: 3px; font-size: 15px; }
+body.ov-mode .gl-two.gl-up #ocM0 .oc-mr.goal { margin-bottom: 8px; }
+body.ov-mode .gl-two.gl-p .gl-preds .gm-r { height: 38px; margin-bottom: 5px; }
+body.ov-mode .gl-two.gl-p .gl-preds .gm-r.gm-h2 { height: 24px; margin-bottom: 4px; }
+.gm-r2 .gm-nm { font-size: 17px; padding: 0 8px; }
+.gm-p2 { width: 64px; }
+.gm-p2 b { font: 900 21px/1 var(--num); direction: ltr; unicode-bidi: isolate; }
+.gm-p2.ex b { color: #4ade80; }
+.gm-r2 .gm-pt { width: 56px; font-size: 15px; }
+.gm-h2 { align-items: center; }
+.gm-h2 .gm-nm2 { flex: 1; }
+.gm-h2 .gm-lg { display: flex; justify-content: center; gap: 6px; margin-inline-start: 5px; }
+.gm-h2 .gm-lg img { width: 24px; height: 24px; object-fit: contain; }
+.gm-h2 .gm-pt2 { width: 56px; margin-inline-start: 5px; text-align: center; font: 700 12px var(--txt); color: #9aa6c4; }

@@ -1,0 +1,57 @@
+/* ── floating-screen designs: the table (td1–td5) and the score chips (sd1–sd5), picked in the settings ── */
+
+/* table 1 — broadcast: the app's own live table, slanted plates, white rank */
+.td1 .ov-table { --skew: -12deg; --radius: 0px; --rank-bg: #fff; --rank-fg: #0a1235; --name-bg: linear-gradient(90deg, #1a2a78, #0e1850); --pts-bg: #0a1235; --pts-line: rgba(255,255,255,.14); --pts-fg: #fff; }
+.td1 .ov-table .row .nm, .td1 .ov-table .row .pt { backdrop-filter: none; -webkit-backdrop-filter: none; border: 0; }
+.td1 .ov-table .row .pt { border: 1px solid rgba(255,255,255,.14); }
+
+/* table 2 — clean lines: no plates, thin separators, gold rank */
+.td2 .ov-table .row .rk, .td2 .ov-table .row .nm, .td2 .ov-table .row .pt { background: transparent; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
+.td2 .ov-table .row { border-bottom: 1px solid rgba(255,255,255,.14); }
+.td2 .ov-table .row .rk b { color: #facc15; }
+.td2 .ov-table .row .pt b { color: #fff; }
+
+/* table 3 — medals: round rank badges, gold / silver / bronze for the top three */
+.td3 .ov-table .row .rk { width: 38px; height: 38px; align-self: center; border-radius: 50%; background: #1e293b; color: #e2e8f0; border: 2px solid rgba(255,255,255,.2); }
+.td3 .ov-table .row .rk b { font-size: 22px; }
+.td3 .ov-table .row[data-rank="1"] .rk { background: linear-gradient(160deg, #fde68a, #d4a017); color: #3b2500; border-color: #fde68a; }
+.td3 .ov-table .row[data-rank="2"] .rk { background: linear-gradient(160deg, #f1f5f9, #94a3b8); color: #1e293b; border-color: #f1f5f9; }
+.td3 .ov-table .row[data-rank="3"] .rk { background: linear-gradient(160deg, #fdba74, #b45309); color: #2a1300; border-color: #fdba74; }
+.td3 .ov-table .row .nm { background: rgba(255,255,255,.06); border: 0; border-inline-start: 3px solid rgba(250,204,21,.5); border-radius: 8px; backdrop-filter: none; }
+.td3 .ov-table .row .pt { background: transparent; border: 0; backdrop-filter: none; } .td3 .ov-table .row .pt b { color: #fde68a; }
+
+/* table 4 — stripes: one full-width row each, alternating shades, points in a green pill */
+.td4 .ov-table .row .rk { background: transparent; color: #94a3b8; border: 0; }
+.td4 .ov-table .row .nm { background: transparent; border: 0; backdrop-filter: none; margin: 0; }
+.td4 .ov-table .row { background: rgba(255,255,255,.05); border-radius: 10px; padding-inline-end: 6px; align-items: center; }
+.td4 .ov-table .row[data-rank="2"], .td4 .ov-table .row[data-rank="4"], .td4 .ov-table .row[data-rank="6"], .td4 .ov-table .row[data-rank="8"] { background: rgba(255,255,255,.11); }
+.td4 .ov-table .row .pt { height: 30px; align-self: center; background: #16a34a; border: 0; border-radius: 15px; backdrop-filter: none; }
+.td4 .ov-table .row .pt b { font-size: 21px; color: #fff; }
+
+/* table 5 — neon: dark rows with a cyan edge, glowing green points */
+.td5 .ov-table .row .rk { background: transparent; border: 2px solid #22d3ee; color: #22d3ee; border-radius: 8px; box-shadow: 0 0 8px rgba(34,211,238,.5); }
+.td5 .ov-table .row .nm { background: rgba(2,6,23,.7); border: 1px solid rgba(34,211,238,.45); border-radius: 8px; backdrop-filter: none; box-shadow: inset 0 0 12px rgba(34,211,238,.12); }
+.td5 .ov-table .row .pt { background: rgba(2,6,23,.7); border: 1px solid rgba(74,222,128,.5); border-radius: 8px; backdrop-filter: none; }
+.td5 .ov-table .row .pt b { color: #4ade80; text-shadow: 0 0 8px rgba(74,222,128,.7); }
+
+/* scores 1 — the app's scoreboard look: navy, square, a blue top edge */
+.sd1 .sc { background: #0a1235; border: 1px solid rgba(255,255,255,.1); border-top: 3px solid #3b82f6; border-radius: 0; }
+/* scores 2 — big logos, no box */
+.sd2 .sc { background: transparent; border: 0; gap: 4px; }
+.sd2 .sc img { width: 42px; height: 42px; filter: drop-shadow(0 2px 4px rgba(0,0,0,.6)); }
+.sd2 .sc b { font-size: 30px; text-shadow: 0 2px 6px rgba(0,0,0,.8); }
+.sd2 .ov-scores { background: transparent !important; border: 0; box-shadow: none; backdrop-filter: none; }
+/* scores 3 — TV scorebug: dark plate, the score on red */
+.sd3 .sc { background: rgba(10,10,14,.88); border: 0; border-radius: 4px; padding: 0 6px; }
+.sd3 .sc b { background: #dc2626; padding: 4px 8px; border-radius: 3px; font-size: 26px; }
+.sd3 .sc i { color: #fca5a5; }
+/* scores 4 — white pill, dark score */
+.sd4 .sc { background: rgba(255,255,255,.94); border: 0; border-radius: 999px; }
+.sd4 .sc b { color: #0f172a; } .sd4 .sc i { color: #15803d; top: -12px; }
+/* scores 5 — minimal: small logos and the score, no background at all */
+.sd5 .sc { background: transparent; border: 0; border-bottom: 2px solid rgba(255,255,255,.25); border-radius: 0; }
+.sd5 .sc img { width: 26px; height: 26px; }
+.sd5 .sc b { text-shadow: 0 2px 8px rgba(0,0,0,.9); }
+.sd5 .ov-scores { background: transparent !important; border: 0; box-shadow: none; backdrop-filter: none; }
+.td4 .ov-table .row .bar { display: none; } .td4 .ov-table .row.exact .pt { background: #15803d; box-shadow: 0 0 0 2px #4ade80; }
+.sd4 .sc i { top: 3px; }

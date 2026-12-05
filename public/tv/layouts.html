@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><title>פריסות המסך הצף</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:Arial,sans-serif}
+  #tv{position:absolute;top:0;left:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;
+    background:radial-gradient(ellipse at 50% 60%,rgba(255,255,255,.10),transparent 60%),repeating-linear-gradient(90deg,#2f7d32 0 120px,#2a722d 120px 240px)}
+  #tv .line{position:absolute;left:50%;top:0;bottom:0;width:6px;background:rgba(255,255,255,.75);transform:translateX(-50%)}
+  #tv .circle{position:absolute;left:50%;top:50%;width:300px;height:300px;border:6px solid rgba(255,255,255,.75);border-radius:50%;transform:translate(-50%,-50%)}
+  #tv .box{position:absolute;top:50%;width:300px;height:560px;border:6px solid rgba(255,255,255,.75);transform:translateY(-50%)}
+  #tv .p{position:absolute;width:26px;height:26px;border-radius:50%;border:3px solid #fff}
+  #tv .bug{position:absolute;top:36px;left:40px;display:flex;font:700 28px Arial;color:#fff;direction:ltr}
+  #tv .bug span{padding:8px 16px;background:rgba(17,17,17,.8)} #tv .bug .s{background:#c00}
+  iframe{position:absolute;inset:0;width:1920px;height:1080px;border:0;background:transparent}
+  #label{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.72);color:#fff;padding:18px 34px;border-radius:16px;font-size:34px;font-weight:700;text-align:center;transition:opacity .5s}
+  #label b{display:block;font-size:90px;color:#facc15}
+</style></head><body>
+<div id="tv"><div class="line"></div><div class="circle"></div><div class="box" style="left:-6px"></div><div class="box" style="right:-6px"></div>
+  <div class="bug"><span>HOME</span><span class="s">1 - 1</span><span>AWAY</span><span>63:12</span></div>
+  <iframe id="f" allowtransparency="true"></iframe><div id="label"></div></div>
+<script>
+  var q = new URLSearchParams(location.search), n = Number(q.get('n') || 1);
+  [[700,300,'#e11'],[820,640,'#e11'],[1050,480,'#36f'],[1250,700,'#36f'],[600,800,'#e11'],[1400,350,'#36f']].forEach(function (p) {
+    var d = document.createElement('div'); d.className = 'p'; d.style.cssText = 'left:' + p[0] + 'px;top:' + p[1] + 'px;background:' + p[2]; document.getElementById('tv').appendChild(d); });
+  var NAMES = ['', 'טבלה + תוצאות צמודות, פינה ימנית', 'טבלה משמאל · תוצאות מימין', 'טבלה מימין · פס תוצאות בתחתית', 'פס תוצאות למעלה · טבלה בפינה הימנית התחתונה', 'טבלה בפינה השמאלית התחתונה · תוצאות בפינה הימנית התחתונה', 'טור אחד מימין: טבלה ומתחתיה תוצאות', 'תוצאות משמאל · טבלה מימין', 'פס אחד בתחתית: טבלה בשורה + תוצאות', 'כרטיס אחד מתחלף: טבלה ↔ תוצאות', 'מינימלי: 5 ראשונים + תוצאות בשורה אחת', 'הכול בפס אחד למעלה', 'טבלה משמאל · תוצאות למטה', 'לוח תוצאות של האפליקציה מעל הטבלה, למעלה מימין', 'לוח תוצאות מעל הטבלה, למעלה משמאל', 'לוח תוצאות מעל הטבלה, למטה מימין', 'טבלה ותוצאות צמודות, למעלה משמאל', 'טבלה ותוצאות צמודות, למטה מימין', 'טבלה באמצע שמאל · תוצאות באמצע ימין', 'מינימלי: 3 ראשונים ולוח תוצאות', 'טבלה למעלה משמאל · תוצאות למטה מימין', 'תוצאות למעלה משמאל · טבלה למעלה מימין', 'תוצאות באמצע שמאל · טבלה באמצע ימין'];
+  function fit() { document.getElementById('tv').style.transform = 'scale(' + Math.min(innerWidth / 1920, innerHeight / 1080) + ')'; }
+  addEventListener('resize', fit); fit();
+  function show() {
+    var extra = ''; q.forEach(function (v, k) { if (['n', 'nolabel', 'keep', 'back'].indexOf(k) < 0) extra += '&' + k + '=' + encodeURIComponent(v); });
+    document.getElementById('f').src = 'index.html?mode=panel&demo=1&v=2&layout=' + n + extra;
+    var l = document.getElementById('label'); l.innerHTML = n === 99 ? 'המיקום שבחרת בהגדרות' : '<b>' + n + '</b>' + NAMES[n]; l.style.opacity = q.has('nolabel') ? 0 : 1;
+    clearTimeout(show.t); if (!q.has('keep')) show.t = setTimeout(function () { l.style.opacity = 0; }, 2200);
+  }
+  var ALL = q.has('back') ? [2, 7, 3, 12, 4, 8, 11] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22];
+  addEventListener('keydown', function (e) { var i = ALL.indexOf(n); if (e.key === 'Escape' || e.key === 'Backspace') { if (q.has('back')) history.back(); return; } if (e.key === 'ArrowLeft') n = ALL[(i + 1) % ALL.length]; else if (e.key === 'ArrowRight') n = ALL[(i + ALL.length - 1) % ALL.length]; else return; show(); });
+  show();
+  if (q.has('back')) {
+    var b = document.createElement('button'); b.textContent = 'חזרה לאפליקציה';
+    b.style.cssText = 'position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:9;font:700 16px Arial;padding:10px 22px;border-radius:12px;border:2px solid #facc15;background:#0b1d3a;color:#fff;cursor:pointer';
+    b.onclick = function () { history.back(); }; document.body.appendChild(b);
+  }
+</script></body></html>

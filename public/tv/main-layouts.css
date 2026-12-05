@@ -1,0 +1,56 @@
+/* ── the main screen's arrangements (?main=N). 0 = matches | table | who-predicted-what.
+   Grid areas read right to left (RTL): m = matches, b = table, p = who predicted what. ── */
+.cols { grid-template-areas: "m b p"; }
+.matches-col { grid-area: m; } .board-col { grid-area: b; } .preds-col { grid-area: p; }
+.cols .col { min-width: 0; }
+
+/* matches as a strip of logo-only tiles */
+.ml-strip .matches-col .col-title { display: none; }
+.ml-strip #matchList { display: flex; flex-wrap: nowrap; gap: 10px; justify-content: center; }
+.ml-strip #matchList .mrow, .ml-tiles #matchList .mrow { grid-template-columns: auto auto auto; justify-content: center; margin: 0; padding: 14px 12px 10px; }
+.ml-strip #matchList .team span, .ml-tiles #matchList .team span { display: none; }
+.ml-strip #matchList .score { font-size: 32px; min-width: 76px; }
+/* matches as a grid of big tiles */
+.ml-tiles #matchList { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.ml-tiles #matchList .team img { width: 52px; height: 52px; }
+.ml-tiles #matchList .score { font-size: 40px; }
+.ml-tiles.tiles2 #matchList { grid-template-columns: repeat(2, 1fr); }
+/* who-predicted-what as two columns */
+.pg-2 #predList { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; }
+.no-preds .preds-col, .no-matches .matches-col { display: none; }
+/* a smaller header */
+.hdr-s .top { height: 96px; } .hdr-s .logo { height: 60px; } .hdr-s .live-word { font-size: 40px; } .hdr-s .trophy-top { height: 80px; }
+.hdr-s .cols { height: 984px; }
+
+/* 1: mirror — who-predicted-what on the right, matches on the left */
+.m1 .cols { grid-template-areas: "p b m"; grid-template-columns: 1fr 620px 460px; }
+/* 2: the table big on the right; matches over who-predicted-what on the left */
+.m2 .cols { grid-template-areas: "b m" "b p"; grid-template-columns: 760px 1fr; grid-template-rows: auto 1fr; }
+/* 3: matches strip on top; table right, who-predicted-what left */
+.m3 .cols { grid-template-areas: "m m" "b p"; grid-template-columns: 760px 1fr; grid-template-rows: auto 1fr; }
+/* 4: matches strip at the bottom */
+.m4 .cols { grid-template-areas: "b p" "m m"; grid-template-columns: 760px 1fr; grid-template-rows: 1fr auto; }
+/* 5: just matches and a wide table */
+.m5 .cols { grid-template-areas: "m b"; grid-template-columns: 520px 1fr; }
+.m5 .board-col { padding-inline-end: 180px; }
+/* 6: big match tiles beside the table */
+.m6 .cols { grid-template-areas: "b m"; grid-template-columns: 720px 1fr; }
+/* 7: table and who-predicted-what only, the match in focus changes by itself */
+.m7 .cols { grid-template-areas: "b p"; grid-template-columns: 800px 1fr; }
+/* 8: matches down the right; table top-left, who-predicted-what under it in two columns */
+.m8 .cols { grid-template-areas: "m b" "m p"; grid-template-columns: 460px 1fr; grid-template-rows: auto 1fr; }
+.m8 .board-col .board { height: 470px; flex: none; }
+/* 9: the table in the middle, big; matches strip under it */
+.m9 .cols { grid-template-areas: "b" "m"; grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+.m9 .board-col { width: 1000px; justify-self: center; }
+/* 10: small header, three columns, matches as two-column tiles */
+.m10 .cols { grid-template-areas: "m b p"; grid-template-columns: 520px 600px 1fr; }
+.ml-strip #matchList .mrow { padding: 12px 8px 8px; gap: 6px; } .ml-strip #matchList .team img { width: 32px; height: 32px; } .ml-strip #matchList .score { font-size: 28px; min-width: 68px; }
+.m9 .row .name { font-size: 31px; }
+/* 5: the app's compact scoreboard above the table; who-predicted-what beside */
+.m5 .cols { grid-template-areas: "b p"; grid-template-columns: 760px 1fr; }
+.m5 .board-col { padding-inline-end: 0; }
+/* 9: the table in the middle with the app's scoreboard above it */
+.m9 .cols { grid-template-areas: "b"; grid-template-columns: 1fr; grid-template-rows: 1fr; }
+#sbFull .sbg { margin-bottom: 16px; }
+#sbFull .sbc .ln { height: 44px; padding: 0 10px; } #sbFull .sbc img { width: 32px; height: 32px; } #sbFull .sbc b { font-size: 30px; }
