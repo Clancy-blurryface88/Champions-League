@@ -526,7 +526,7 @@
     g.classList.toggle('gl-two', !!OC.goal2);
     drawOneCard(); OC.lock = true;
     const wait = (ms) => new Promise((r) => setTimeout(r, ms)), on = (c) => g.classList.add(c), turn = (i) => cube.style.setProperty('--ry', sign * 90 * i + 'deg');
-    if (FOLD && !g.classList.contains('oc-in')) { pillOutline(); if (VIEW === 'clock') { on('oc-alarm'); await wait(800); g.classList.remove('oc-alarm'); } on('oc-open'); await wait(420); on('oc-in'); await wait(700); }
+    if (FOLD && !g.classList.contains('oc-in')) { pillOutline(); if (VIEW === 'clock') { on('oc-alarm'); await wait(1100); g.classList.remove('oc-alarm'); } on('oc-open'); await wait(420); on('oc-in'); await wait(700); }
     on('gl-h'); await wait(1300);                        // a blue wave runs along the match's row and leaves it blue
     on('gl-g'); await wait(900);                         // the match opens: crests and score big
     on('oc-digit'); await wait(1000);                    // the digit turns
