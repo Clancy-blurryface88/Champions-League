@@ -1017,6 +1017,8 @@
       };
       const showSettings = () => {
         updateSubs(); pillPreviews();
+        // where this page came from: online (updates reach it by themselves) or the copy packed in the app
+        if ($('stSrc')) $('stSrc').textContent = location.protocol === 'file:' ? 'מסך: העותק שבאפליקציה' : 'מסך: מהאינטרנט (מתעדכן לבד)';
         $('segLive').classList.toggle('on', !demo); $('segDemo').classList.toggle('on', !!demo);
       };
       let alpha = pref('alpha', 'n');

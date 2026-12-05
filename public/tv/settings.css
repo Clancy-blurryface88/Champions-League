@@ -135,3 +135,4 @@ body.settings-open #goalToast { display: none; }
 #segPill .pv-pill.px-ball { padding: 14px 18px; }
 #segPill .pv-none { font: 700 28px var(--num); color: rgba(255,255,255,.35); border: 2px dashed rgba(255,255,255,.25); border-radius: 999px; padding: 2px 26px; }
 .st-sub:has(#segPill) > span:first-child { flex-basis: 100%; }
+.st-src { font-size: 15px; color: #94a3b8; margin-inline-start: 18px; }
