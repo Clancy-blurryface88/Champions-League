@@ -111,19 +111,54 @@ ${facts}
   return { items, cost: Math.round(cost * 10000) / 10000, searches };
 }
 
+// The facts are kept on the match (matches.pre_news / pre_news_at), so every region and instance
+// reads the same ones: stored facts younger than 8 hours are served as they are, otherwise they're
+// worked out again and saved. Concurrent requests for one match share a single build.
+const STALE_MS = 8 * 3600 * 1000;
+const isFresh = (m) => m.pre_news_at && Date.now() - new Date(m.pre_news_at) < STALE_MS;
+
+async function save(id, items) {
+  const url = process.env.VITE_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_KEY || process.env.VITE_SUPABASE_SERVICE_KEY;
+  const r = await fetch(`${url}/rest/v1/matches?id=eq.${id}`, {
+    method: 'PATCH', headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    body: JSON.stringify({ pre_news: items, pre_news_at: new Date().toISOString() }),
+  });
+  if (!r.ok) throw new Error(`save news: ${r.status}`);
+}
+
+export async function storedOrBuild(match) {
+  if (isFresh(match) && Array.isArray(match.pre_news)) return { items: match.pre_news, stored: true };
+  const hit = memo.get(match.id);
+  if (hit && Date.now() - hit.at < STALE_MS) return hit.promise;
+  const promise = buildNews(match).then(async (r) => { await save(match.id, r.items); return r; });
+  memo.set(match.id, { at: Date.now(), promise });
+  promise.catch(() => memo.delete(match.id));
+  return promise;
+}
+
+// Called by the 5-minute reminders trigger: matches kicking off within the next 10 hours get
+// their facts ready (and refreshed once they're 8 hours old), up to 3 per run, so the first
+// person to open a match night's arena never waits.
+export async function newsSweep(now = new Date()) {
+  const to = new Date(now.getTime() + 10 * 3600 * 1000).toISOString();
+  const list = await supa(`matches?select=id,team_a,team_b,match_date,is_finished,pre_news,pre_news_at&is_finished=eq.false&match_date=gte.${now.toISOString()}&match_date=lte.${to}&order=match_date.asc`);
+  const todo = list.filter((m) => !isFresh(m)).slice(0, 3);
+  const done = await Promise.all(todo.map((m) => storedOrBuild(m).then((r) => ({ id: m.id, items: r.items.length, cost: r.cost })).catch((e) => ({ id: m.id, error: e.message }))));
+  return { due: list.filter((m) => !isFresh(m)).length, done };
+}
+
 export async function newsHandler(req, res) {
   const id = String(req.query.id || '');
   if (!/^[0-9a-f-]{36}$/.test(id)) return res.status(400).json({ items: [], error: 'Bad match id' });
   try {
-    const [match] = await supa(`matches?id=eq.${id}&select=id,team_a,team_b,match_date,is_finished`);
+    const [match] = await supa(`matches?id=eq.${id}&select=id,team_a,team_b,match_date,is_finished,pre_news,pre_news_at`);
     const days = match ? (new Date(match.match_date) - Date.now()) / 864e5 : -1;
     if (!match || match.is_finished || days < -0.2 || days > AHEAD_DAYS) {
       res.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate=3600');
       return res.status(200).json({ items: [] });
     }
-    const hit = memo.get(id);
-    if (!hit || Date.now() - hit.at > FRESH * 1000) memo.set(id, { at: Date.now(), promise: buildNews(match) });
-    const { items, cost, searches } = await memo.get(id).promise;
+    const { items, cost = 0, searches = 0 } = await storedOrBuild(match);
     // an empty answer is kept too (shorter), so a match the model can't fill isn't paid for on every opening
     res.setHeader('Cache-Control', items.length ? `s-maxage=${FRESH}, stale-while-revalidate=${FRESH}` : 's-maxage=1800, stale-while-revalidate=1800');
     return res.status(200).json({ items, cost, searches });

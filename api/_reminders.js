@@ -28,6 +28,7 @@ import { PREDICTION_LOCK_MINUTES } from '../src/config/tournament.js';
 import { getLineupsForMatch } from './_uefaContext.js';
 import { autoFinishSweep } from './_autoFinish.js';
 import { newspaperSweep } from './_newspaper.js';
+import { newsSweep } from './_news.js';
 
 const SITE = 'https://champions-league-2026.vercel.app';
 const TZ = 'Asia/Jerusalem';
@@ -192,8 +193,11 @@ export async function remindersHandler(req, res) {
     }
     // "ידיעות האלופות": once a night is all calculated, its issue is built as a draft for the admin (live runs only)
     const newspaper = mode === 'live' ? await newspaperSweep(now).catch((e) => { console.error('[newspaper]', e.message); return { error: e.message }; }) : undefined;
+    // "לפני המשחק": the arena's pre-match facts, ready ~10 hours before each kickoff (live runs only)
+    const news = mode === 'live' ? await newsSweep(now).catch((e) => { console.error('[news]', e.message); return { error: e.message }; }) : undefined;
     return res.status(200).json({
       now: now.toISOString(),
+      news,
       planned: admin ? all.map((r) => ({ key: r.key, at: r.at.toISOString(), atIsrael: `${ilDate(r.at)} ${ilTime(r.at)}` })) : undefined,
       results,
       autoFinish,
