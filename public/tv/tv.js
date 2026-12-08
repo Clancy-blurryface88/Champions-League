@@ -215,7 +215,9 @@
       // half time: HT; added time: 90+3 (from the feed's injury minutes, or a minute past 90)
       const ht = am.status === 'PAUSED', mn = am.minute, inj = am.injuryTime;
       const minute = ht ? 'HT' : mn ? (inj ? `${mn}+${inj}'` : mn > 90 ? `90+${mn - 90}'` : mn + "'") : 'חי';
-      list.push({ m, a: sc.home ?? 0, b: sc.away ?? 0, minute, st: ht ? 'HT' : 'LIVE' });
+      // the scorer of the latest goal comes in the same answer as the score (the replay source only catches up minutes later)
+      const gl = Array.isArray(am.goals) && am.goals.length ? am.goals[am.goals.length - 1] : null, scorer = gl && gl.scorer ? gl.scorer.shortName || gl.scorer.name || '' : '';
+      list.push({ m, a: sc.home ?? 0, b: sc.away ?? 0, minute, st: ht ? 'HT' : 'LIVE', scorer });
     });
     const now = Date.now(); S.kept = S.kept || {};
     list.forEach((L) => { S.kept[L.m.id] = { L, at: now, seen: now }; });
@@ -897,7 +899,7 @@
     }
   }
   function fillScorer(box, L) {
-    let n = 0; const t = setInterval(() => { const w = box.querySelector('.gm-who'), who = scorerOf(L); if (w && who && w.dataset.who !== who) { w.dataset.who = who; w.innerHTML = BM + ' ' + he(who); } if (who || ++n > 10) clearInterval(t); }, 500);
+    let n = 0; const t = setInterval(() => { const w = box.querySelector('.gm-who'), who = scorerOf(L); if (w && who && w.dataset.who !== who) { w.dataset.who = who; w.innerHTML = BM + ' ' + he(who); } if (who || ++n > 40) clearInterval(t); }, 500);
   }
   // the predictions side of the cube: the match with the scored digit gold, then name · prediction between the logos · points
   function gmPredsHtml(L, was) {
