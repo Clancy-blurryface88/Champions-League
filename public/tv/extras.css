@@ -458,3 +458,5 @@ body.ov-mode .oc-mr.goal .oc-mn::after { display: none; }
 .oc-m .oc-mr.miss .oc-sc { color: rgba(255,255,255,.45); }
 .oc-m .mine-warn { margin-top: 2px; padding: 5px 8px; border-radius: 8px; background: rgba(255,77,94,.18); color: #ffc2c8; font: 700 14px var(--txt); text-align: center; }
 .oc-m .ov-head.mine-h b { white-space: nowrap; font-size: 19px; }
+/* before kick-off only the front face is shown: the hidden faces (the table's old "my predictions" among them) no longer stretch the card */
+body.ov-mode .oc.oc-pre .oc-cube > .oc-face:not(.oc-m0) { display: none; }
