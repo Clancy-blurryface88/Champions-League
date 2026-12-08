@@ -460,7 +460,7 @@
       const wq = !hit && GM.queue.find((x) => x.L.m.id === L.m.id), cur = wq ? wq.was : L;
       const st = L.st === 'HT' || L.st === 'FT' ? `<span class="oc-st ${L.st}">${L.st}</span>` : L.st === 'STOP' ? '<span class="oc-st STOP">הופסק</span>' : '';
       const dig = (t) => (hit && t === g.L.side ? `<span class="gm-fd"><b class="o">${g.was[t]}</b><b class="n">${g.L[t]}</b></span>` : `<span>${hit ? g.L[t] : cur[t]}</span>`);
-      const sc = `${dig('b')} - ${dig('a')}`;
+      const sc = `${dig('a')} - ${dig('b')}`;
       return `<div class="gm-r oc-mr${hit ? ' goal' : ''}"><div class="gm-k oc-mn"><span>${hit ? g.L.minute : L.minute}</span></div><div class="gm-k oc-pl"${crBg(L.m)}><span class="gm-ls"><img src="${L.m.team_a_logo || ''}" alt=""><b class="oc-sc">${sc}</b><img src="${L.m.team_b_logo || ''}" alt=""></span></div>${st}${hit ? ocBig(g.L, sc) : ''}</div>`;
     }).join('');
     const clk = ocClock();
@@ -513,8 +513,8 @@
     const v = { '--cT': px(b.top - a.top), '--cR': px(a.right - b.right), '--cB': px(a.bottom - b.bottom), '--cL': px(b.left - a.left), '--cRad': px(b.height / 2) };
     Object.entries(v).forEach(([n, x]) => { if (pers.style.getPropertyValue(n) !== x) pers.style.setProperty(n, x); });
   }
-  // a match row shows its two crests large and bright behind the score (the row is right-to-left: home on the right, away on the left)
-  const crBg = (m) => (m.team_a_logo && m.team_b_logo ? ` style="--rl:url('${m.team_b_logo}');--rr:url('${m.team_a_logo}')"` : '');
+  // a match row shows its two crests large and bright behind the score (home on the left, away on the right, as the score reads)
+  const crBg = (m) => (m.team_a_logo && m.team_b_logo ? ` style="--rl:url('${m.team_a_logo}');--rr:url('${m.team_b_logo}')"` : '');
   async function ocMoment(L, was) {
     const g = document.querySelector('.grp.oc'); if (!g || q.get('gm') === '0') return;
     // goals at the same time: one at a time, each with its own moment and its own move in the table, in the order they came
@@ -731,7 +731,7 @@
       const p = S.minePreds[m.id + '|' + S.meId];
       if (!p) missing.push(he(m.team_a) + ' · ' + he(m.team_b));
       const t = new Date(m.match_date).toTimeString().slice(0, 5);
-      return `<div class="mm${p ? '' : ' miss'}"><span class="t"><img src="${m.team_a_logo || ''}" alt="">${he(m.team_a)}</span><b class="d sc">${p ? p.predicted_score_b + ' - ' + p.predicted_score_a : '?'}</b><span class="t a">${he(m.team_b)}<img src="${m.team_b_logo || ''}" alt=""></span><span class="tm">${t}</span></div>`;
+      return `<div class="mm${p ? '' : ' miss'}"><span class="t"><img src="${m.team_a_logo || ''}" alt="">${he(m.team_a)}</span><b class="d sc">${p ? p.predicted_score_a + ' - ' + p.predicted_score_b : '?'}</b><span class="t a">${he(m.team_b)}<img src="${m.team_b_logo || ''}" alt=""></span><span class="tm">${t}</span></div>`;
     }).join('');
     return `<div class="mine"><div class="mh"><b>הניחושים שלי הערב</b></div><div class="cd">עד שריקת הפתיחה <span class="d">${clock}</span></div>${rowsHtml}${missing.length ? `<div class="warn">${missing.length === 1 ? 'חסר לך ניחוש: ' + missing[0] : 'חסרים לך ' + missing.length + ' ניחושים'}</div>` : ''}</div>`;
   }
@@ -749,7 +749,7 @@
       const p = S.minePreds[m.id + '|' + S.meId];
       if (!p) missing.push(he(m.team_a) + ' · ' + he(m.team_b));
       const t = new Date(m.match_date).toTimeString().slice(0, 5);
-      return `<div class="gm-r oc-mr${p ? '' : ' miss'}"><div class="gm-k oc-mn"><span>${t}</span></div><div class="gm-k oc-pl"${crBg(m)}><span class="gm-ls"><img src="${m.team_a_logo || ''}" alt=""><b class="oc-sc">${p ? p.predicted_score_b + ' - ' + p.predicted_score_a : '?'}</b><img src="${m.team_b_logo || ''}" alt=""></span></div></div>`;
+      return `<div class="gm-r oc-mr${p ? '' : ' miss'}"><div class="gm-k oc-mn"><span>${t}</span></div><div class="gm-k oc-pl"${crBg(m)}><span class="gm-ls"><img src="${m.team_a_logo || ''}" alt=""><b class="oc-sc">${p ? p.predicted_score_a + ' - ' + p.predicted_score_b : '?'}</b><img src="${m.team_b_logo || ''}" alt=""></span></div></div>`;
     }).join('');
     return `<div class="ov-head mine-h"><b>הניחושים שלי הערב</b></div><div class="mine-cd">עד שריקת הפתיחה <b>${clock}</b></div>` + rows +
       (missing.length ? `<div class="mine-warn">${missing.length === 1 ? 'חסר לך ניחוש: ' + missing[0] : 'חסרים לך ' + missing.length + ' ניחושים'}</div>` : '');
@@ -911,7 +911,7 @@
     }).filter(Boolean).sort((x, y) => y.d - x.d || y.ex - x.ex).slice(0, ROWS[LAYOUT] || 7);
     const who = scorerOf(L);
     return `<div class="gm-mh">${logos(gold('b') + ' - ' + gold('a'))}</div><div class="gm-scorer"><span class="gm-who">${who ? BM + ' ' + who : BM}</span><i>${L.minute}</i></div>` + list.map((x, i) =>
-      `<div class="gm-r${x.ex ? ' ex' : ''}" style="--i:${i}"><div class="gm-k gm-nm"><span>${x.u.name}</span></div><div class="gm-k gm-ps"><span class="gm-ls"><img src="${L.m.team_a_logo || ''}" alt=""><b>${x.p.predicted_score_b} - ${x.p.predicted_score_a}</b><img src="${L.m.team_b_logo || ''}" alt=""></span></div><div class="gm-k gm-pt"><span>${x.d > 0 ? '<i class="pl">+</i>' + fmt(x.d) : '0'}</span></div></div>`).join('');
+      `<div class="gm-r${x.ex ? ' ex' : ''}" style="--i:${i}"><div class="gm-k gm-nm"><span>${x.u.name}</span></div><div class="gm-k gm-ps"><span class="gm-ls"><img src="${L.m.team_b_logo || ''}" alt=""><b>${x.p.predicted_score_a} - ${x.p.predicted_score_b}</b><img src="${L.m.team_a_logo || ''}" alt=""></span></div><div class="gm-k gm-pt"><span>${x.d > 0 ? '<i class="pl">+</i>' + fmt(x.d) : '0'}</span></div></div>`).join('');
   }
 
   function gmPairHtml(A, B) {
@@ -921,7 +921,7 @@
       return { u, pa, pb, sa, sb, t: Math.round(((sa ? sa.total : 0) + (sb ? sb.total : 0)) * 100) / 100 };
     }).filter(Boolean).sort((x, y) => y.t - x.t).slice(0, ROWS[LAYOUT] || 7);
     const box = (p, sc) => `<div class="gm-k gm-p2${sc && sc.exact ? ' ex' : ''}"><span><b>${p ? p.predicted_score_b + '\u2009-\u2009' + p.predicted_score_a : '–'}</b></span></div>`;
-    const lg = (L) => `<div class="gm-p2 gm-lg"><img src="${L.m.team_a_logo || ''}" alt=""><img src="${L.m.team_b_logo || ''}" alt=""></div>`;
+    const lg = (L) => `<div class="gm-p2 gm-lg"><img src="${L.m.team_b_logo || ''}" alt=""><img src="${L.m.team_a_logo || ''}" alt=""></div>`;
     return `<div class="gm-r gm-h2" style="--i:0"><div class="gm-nm2"></div>${lg(A.L)}${lg(B.L)}<div class="gm-pt2">נקודות</div></div>` + list.map((x, i) =>
       `<div class="gm-r gm-r2" style="--i:${i + 1}"><div class="gm-k gm-nm"><span>${x.u.name}</span></div>${box(x.pa, x.sa)}${box(x.pb, x.sb)}<div class="gm-k gm-pt"><span>${x.t > 0 ? '<i class="pl">+</i>' + fmt(x.t) : '0'}</span></div></div>`).join('');
   }
@@ -1133,6 +1133,13 @@ sw('swNeed', 'need', '0', (on) => { NEED = on; render(); });
     S.matches = await sb(MATCHES_Q);
     await tick();
     setInterval(() => tick(), 1000);
+    // the countdown to kick-off ticks every second by itself, like a real timer (the screen around it redraws only when data changes)
+    setInterval(() => {
+      const night = upcomingNight(); if (!night) return;
+      const left = Math.max(0, Math.round((night.first - Date.now()) / 1000));
+      const clock = [Math.floor(left / 3600), Math.floor(left % 3600 / 60), left % 60].map((x) => String(x).padStart(2, '0')).join(':');
+      document.querySelectorAll('.mine-cd b, .mine .cd .d').forEach((e) => { if (e.textContent !== clock) e.textContent = clock; });
+    }, 1000);
     setInterval(() => { if (!demo) loadUsers(true).catch(() => {}); }, 60000);
   }
   // live mode only needs the server every 20s; demo moves every second
