@@ -891,7 +891,7 @@
     }).filter(Boolean).sort((x, y) => y.d - x.d || y.ex - x.ex).slice(0, ROWS[LAYOUT] || 7);
     const who = scorerOf(L);
     return `<div class="gm-mh">${logos(gold('b') + ' - ' + gold('a'))}</div><div class="gm-scorer"><span class="gm-who">${who ? BM + ' ' + who : BM}</span><i>${L.minute}</i></div>` + list.map((x, i) =>
-      `<div class="gm-r${x.ex ? ' ex' : ''}" style="--i:${i}"><div class="gm-k gm-nm"><span>${x.u.name}</span></div><div class="gm-k gm-ps"><span class="gm-ls"><img src="${L.m.team_a_logo || ''}" alt=""><b>${x.p.predicted_score_b} - ${x.p.predicted_score_a}</b><img src="${L.m.team_b_logo || ''}" alt=""></span></div><div class="gm-k gm-pt"><span>${x.d > 0 ? '+' + fmt(x.d) : '0'}</span></div></div>`).join('');
+      `<div class="gm-r${x.ex ? ' ex' : ''}" style="--i:${i}"><div class="gm-k gm-nm"><span>${x.u.name}</span></div><div class="gm-k gm-ps"><span class="gm-ls"><img src="${L.m.team_a_logo || ''}" alt=""><b>${x.p.predicted_score_b} - ${x.p.predicted_score_a}</b><img src="${L.m.team_b_logo || ''}" alt=""></span></div><div class="gm-k gm-pt"><span>${x.d > 0 ? '<i class="pl">+</i>' + fmt(x.d) : '0'}</span></div></div>`).join('');
   }
 
   function gmPairHtml(A, B) {
@@ -903,7 +903,7 @@
     const box = (p, sc) => `<div class="gm-k gm-p2${sc && sc.exact ? ' ex' : ''}"><span><b>${p ? p.predicted_score_b + '\u2009-\u2009' + p.predicted_score_a : '–'}</b></span></div>`;
     const lg = (L) => `<div class="gm-p2 gm-lg"><img src="${L.m.team_a_logo || ''}" alt=""><img src="${L.m.team_b_logo || ''}" alt=""></div>`;
     return `<div class="gm-r gm-h2" style="--i:0"><div class="gm-nm2"></div>${lg(A.L)}${lg(B.L)}<div class="gm-pt2">נקודות</div></div>` + list.map((x, i) =>
-      `<div class="gm-r gm-r2" style="--i:${i + 1}"><div class="gm-k gm-nm"><span>${x.u.name}</span></div>${box(x.pa, x.sa)}${box(x.pb, x.sb)}<div class="gm-k gm-pt"><span>${x.t > 0 ? '+' + fmt(x.t) : '0'}</span></div></div>`).join('');
+      `<div class="gm-r gm-r2" style="--i:${i + 1}"><div class="gm-k gm-nm"><span>${x.u.name}</span></div>${box(x.pa, x.sa)}${box(x.pb, x.sb)}<div class="gm-k gm-pt"><span>${x.t > 0 ? '<i class="pl">+</i>' + fmt(x.t) : '0'}</span></div></div>`).join('');
   }
   const scorerOf = (L) => (L.early ? '' : L.scorer || (S.scorers && S.scorers[L.m.id]) || '');
   // a goal taken back (VAR): nothing on the screen, the table just follows the score; a moment still waiting for that goal is dropped

@@ -416,3 +416,8 @@ body.ov-mode .gl-two.gl-p .gl-preds .gm-r.gm-h2 { height: 24px; margin-bottom: 4
 .gm-h2 .gm-lg { display: flex; justify-content: center; gap: 6px; margin-inline-start: 5px; }
 .gm-h2 .gm-lg img { width: 24px; height: 24px; object-fit: contain; }
 .gm-h2 .gm-pt2 { width: 56px; margin-inline-start: 5px; text-align: center; font: 700 12px var(--txt); color: #9aa6c4; }
+/* the points beside each name in the predictions list: white Oswald, the plus a little smaller than the digits
+   (Oswald comes from Google Fonts with the online page; without internet the app's own number font stands in) */
+.gl-preds .gm-pt { color: #fff; }
+.gl-preds .gm-pt span { font-family: 'Oswald', var(--num), sans-serif; font-weight: 600; font-size: 18px; color: #fff; letter-spacing: .3px; }
+.gl-preds .gm-pt span .pl { font-style: normal; font-size: 13px; vertical-align: 1px; margin-inline-end: 1px; }
