@@ -421,3 +421,32 @@ body.ov-mode .gl-two.gl-p .gl-preds .gm-r.gm-h2 { height: 24px; margin-bottom: 4
 .gl-preds .gm-pt { color: #fff; }
 .gl-preds .gm-pt span { font-family: 'Oswald', var(--num), sans-serif; font-weight: 600; font-size: 18px; color: #fff; letter-spacing: .3px; }
 .gl-preds .gm-pt span .pl { font-style: normal; font-size: 13px; vertical-align: 1px; margin-inline-end: 1px; }
+
+/* ===== match rows: the crests only behind the score, large and bright, cut by the row's edges ===== */
+.oc-m .oc-mr .oc-pl { position: relative; overflow: hidden; }
+.oc-m .oc-mr .gm-ls img { visibility: hidden; }
+.oc-m .oc-mr .oc-pl > span { position: relative; z-index: 1; }
+.oc-m .oc-mr .oc-sc { text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 10px rgba(0,0,0,.6); }
+.oc-m .oc-mr .oc-pl::after { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: var(--rl) left -8px center / 66px no-repeat, var(--rr) right -8px center / 66px no-repeat;
+  opacity: .85; filter: brightness(1.4) saturate(1.15);
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 18%, transparent 40%, transparent 60%, #000 82%, #000 100%);
+          mask-image: linear-gradient(90deg, #000 0, #000 18%, transparent 40%, transparent 60%, #000 82%, #000 100%); }
+
+/* ===== the goal: the row stays the very same row (no colour, no box swapped in). a white wave runs along it,
+   the digit turns in place, it rises to the top, and a new cell opens under it with the scorer ===== */
+body.ov-mode .oc-mr.goal::after { background-image: linear-gradient(90deg, transparent, rgba(255,255,255,.85), transparent); }
+.gl-g .oc-mr.goal .gm-k { opacity: 1 !important; }
+body.ov-mode .oc-m .oc-mr.goal { align-items: flex-start; transition: height .5s cubic-bezier(.22,1,.36,1), margin .5s cubic-bezier(.22,1,.36,1); }
+body.ov-mode .oc-m .oc-mr.goal > .gm-k { height: 44px; }
+body.ov-mode .gl-g .oc-mr.goal { height: 78px; }
+.oc-m .gl-big { inset: 50px 0 0 0; padding: 0; background: none; border: 0; overflow: visible; align-items: stretch; opacity: 1; transition: none; }
+.oc-m .gl-ls { display: none; }
+.oc-m .gl-who { box-sizing: border-box; height: 28px; margin: 0; line-height: 28px; text-align: center; font-size: 17px;
+  border-radius: 8px; background: rgba(4,10,26,.6); border: 1px solid rgba(255,255,255,.18);
+  clip-path: inset(0 0 100% 0); transition: clip-path .45s cubic-bezier(.22,1,.36,1); }
+.gl-s .oc-m .gl-who, .gl-s .gl-who { clip-path: inset(0 0 0 0); }
+/* no blue fill on the goal row any more: it keeps its crests behind the score */
+body.ov-mode .oc-m .oc-mr.goal .oc-pl.gm-k::after, body.ov-mode .gl-h .oc-m .oc-mr.goal .oc-pl.gm-k::after { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: var(--rl) left -8px center / 66px no-repeat, var(--rr) right -8px center / 66px no-repeat; opacity: .85; transition: none; }
+body.ov-mode .oc-mr.goal .oc-mn::after { display: none; }

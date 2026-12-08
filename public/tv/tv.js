@@ -448,7 +448,7 @@
     grp.classList.toggle('oc-pre', !!night);
     if (night) {
       const mine = MINE && S.meId ? mineHtml() : '';
-      const html = mine || `<div class="ov-head"><img src="img/ch-trophy.webp" alt=""><span class="dot"></span><b>הערב</b></div>` + night.list.map((m) => `<div class="gm-r oc-mr"><div class="gm-k oc-mn"><span>${new Date(m.match_date).toTimeString().slice(0, 5)}</span></div><div class="gm-k oc-pl"><span class="gm-ls"><img src="${m.team_a_logo || ''}" alt=""><b class="oc-sc">–</b><img src="${m.team_b_logo || ''}" alt=""></span></div></div>`).join('');
+      const html = mine || `<div class="ov-head"><img src="img/ch-trophy.webp" alt=""><span class="dot"></span><b>הערב</b></div>` + night.list.map((m) => `<div class="gm-r oc-mr"><div class="gm-k oc-mn"><span>${new Date(m.match_date).toTimeString().slice(0, 5)}</span></div><div class="gm-k oc-pl"${crBg(m)}><span class="gm-ls"><img src="${m.team_a_logo || ''}" alt=""><b class="oc-sc">–</b><img src="${m.team_b_logo || ''}" alt=""></span></div></div>`).join('');
       if (OC.html !== html) { OC.html = html; $('ocM0').innerHTML = html; $('ocM3').innerHTML = html; }
       return;
     }
@@ -461,7 +461,7 @@
       const st = L.st === 'HT' || L.st === 'FT' ? `<span class="oc-st ${L.st}">${L.st}</span>` : L.st === 'STOP' ? '<span class="oc-st STOP">הופסק</span>' : '';
       const dig = (t) => (hit && t === g.L.side ? `<span class="gm-fd"><b class="o">${g.was[t]}</b><b class="n">${g.L[t]}</b></span>` : `<span>${hit ? g.L[t] : cur[t]}</span>`);
       const sc = `${dig('b')} - ${dig('a')}`;
-      return `<div class="gm-r oc-mr${hit ? ' goal' : ''}"><div class="gm-k oc-mn"><span>${hit ? g.L.minute : L.minute}</span></div><div class="gm-k oc-pl"><span class="gm-ls"><img src="${L.m.team_a_logo || ''}" alt=""><b class="oc-sc">${sc}</b><img src="${L.m.team_b_logo || ''}" alt=""></span></div>${st}${hit ? ocBig(g.L, sc) : ''}</div>`;
+      return `<div class="gm-r oc-mr${hit ? ' goal' : ''}"><div class="gm-k oc-mn"><span>${hit ? g.L.minute : L.minute}</span></div><div class="gm-k oc-pl"${crBg(L.m)}><span class="gm-ls"><img src="${L.m.team_a_logo || ''}" alt=""><b class="oc-sc">${sc}</b><img src="${L.m.team_b_logo || ''}" alt=""></span></div>${st}${hit ? ocBig(g.L, sc) : ''}</div>`;
     }).join('');
     const clk = ocClock();
     const html = `<div class="ov-head"><b class="oc-clk">${clk}</b><img src="img/ch-trophy.webp" alt=""><span class="dot"></span><b>LIVE</b></div>` + (rows || '<div class="oc-none">אין משחקים חיים כרגע</div>') + (g0 && OC.preds ? `<div class="gl-preds">${OC.preds}</div>` : '');
@@ -513,6 +513,8 @@
     const v = { '--cT': px(b.top - a.top), '--cR': px(a.right - b.right), '--cB': px(a.bottom - b.bottom), '--cL': px(b.left - a.left), '--cRad': px(b.height / 2) };
     Object.entries(v).forEach(([n, x]) => { if (pers.style.getPropertyValue(n) !== x) pers.style.setProperty(n, x); });
   }
+  // a match row shows its two crests large and bright behind the score (the row is right-to-left: home on the right, away on the left)
+  const crBg = (m) => (m.team_a_logo && m.team_b_logo ? ` style="--rl:url('${m.team_b_logo}');--rr:url('${m.team_a_logo}')"` : '');
   async function ocMoment(L, was) {
     const g = document.querySelector('.grp.oc'); if (!g || q.get('gm') === '0') return;
     // goals at the same time: one at a time, each with its own moment and its own move in the table, in the order they came
@@ -527,10 +529,8 @@
     drawOneCard(); OC.lock = true;
     const wait = (ms) => new Promise((r) => setTimeout(r, ms)), on = (c) => g.classList.add(c), turn = (i) => cube.style.setProperty('--ry', sign * 90 * i + 'deg');
     if (FOLD && !g.classList.contains('oc-in')) { pillOutline(); if (VIEW === 'clock') { on('oc-alarm'); await wait(1100); g.classList.remove('oc-alarm'); } on('oc-open'); await wait(420); on('oc-in'); await wait(700); }
-    on('gl-h'); await wait(1300);                        // a blue wave runs along the match's row and leaves it blue
-    on('gl-g'); await wait(900);                         // the match opens: crests and score big
-    on('oc-digit'); await wait(1000);                    // the digit turns
-    on('gl-s'); { const gs = [...$('ocM0').querySelectorAll('.oc-mr.goal')]; fillScorer(gs[0] || $('ocM0'), L); if (OC.goal2 && gs[1]) fillScorer(gs[1], OC.goal2.L); } await wait(1800);   // the scorer drops open under it
+    on('gl-h'); await wait(1300);                        // a white wave runs along the match's row
+    on('oc-digit'); await wait(1100);                    // the digit turns in the row itself (the row stays the same row throughout)
     // the other matches are drawn into the goal one after another, then the goal rises to the top (the score box, the predictions open under it)
     { const M = $('ocM0'), grs = [...M.querySelectorAll('.oc-mr.goal')], gr = grs[0], rows = [...M.querySelectorAll('.oc-mr:not(.goal)')];
       if (gr) {
@@ -544,6 +544,7 @@
         g.classList.add('nt'); on('gl-fade'); on('gl-up'); void g.offsetWidth; an.forEach((x) => x.cancel()); g.classList.remove('nt');
       } else { on('gl-fade'); on('gl-up'); }
       await wait(150); }
+    on('gl-g'); await wait(450); on('gl-s'); { const gs = [...$('ocM0').querySelectorAll('.oc-mr.goal')]; fillScorer(gs[0] || $('ocM0'), L); if (OC.goal2 && gs[1]) fillScorer(gs[1], OC.goal2.L); } await wait(1700);   // at the top a new cell opens under the row with the scorer
     on('gl-p'); await wait(1000 + (GM.queue.length ? 2500 : GM_HOLD));  // shorter while more goals wait their turn              // everyone's predictions drop open under it, one after another
     // into 3D without animating there: only the turn itself moves (an animated start made the card swell and shrink)
     g.classList.add('nt'); on('oc-3d'); void g.offsetWidth; g.classList.remove('nt'); await wait(60);
