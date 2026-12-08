@@ -447,7 +447,7 @@
     const grp = $('ocM0').closest('.grp'), night = !live.length && upcomingNight();
     grp.classList.toggle('oc-pre', !!night);
     if (night) {
-      const mine = MINE && S.meId ? mineHtml() : '';
+      const mine = MINE && S.meId ? mineOcHtml() : '';
       const html = mine || `<div class="ov-head"><img src="img/ch-trophy.webp" alt=""><span class="dot"></span><b>הערב</b></div>` + night.list.map((m) => `<div class="gm-r oc-mr"><div class="gm-k oc-mn"><span>${new Date(m.match_date).toTimeString().slice(0, 5)}</span></div><div class="gm-k oc-pl"${crBg(m)}><span class="gm-ls"><img src="${m.team_a_logo || ''}" alt=""><b class="oc-sc">–</b><img src="${m.team_b_logo || ''}" alt=""></span></div></div>`).join('');
       if (OC.html !== html) { OC.html = html; $('ocM0').innerHTML = html; $('ocM3').innerHTML = html; }
       return;
@@ -734,6 +734,25 @@
       return `<div class="mm${p ? '' : ' miss'}"><span class="t"><img src="${m.team_a_logo || ''}" alt="">${he(m.team_a)}</span><b class="d sc">${p ? p.predicted_score_b + ' - ' + p.predicted_score_a : '?'}</b><span class="t a">${he(m.team_b)}<img src="${m.team_b_logo || ''}" alt=""></span><span class="tm">${t}</span></div>`;
     }).join('');
     return `<div class="mine"><div class="mh"><b>הניחושים שלי הערב</b></div><div class="cd">עד שריקת הפתיחה <span class="d">${clock}</span></div>${rowsHtml}${missing.length ? `<div class="warn">${missing.length === 1 ? 'חסר לך ניחוש: ' + missing[0] : 'חסרים לך ' + missing.length + ' ניחושים'}</div>` : ''}</div>`;
+  }
+
+  // the floating card's "my predictions tonight": the very same rows as the live results (kick-off time, crests behind the score),
+  // the score being my prediction
+  function mineOcHtml() {
+    const night = upcomingNight(); if (!night) return '';
+    if (!S.minePreds) { loadMine(); return ''; }
+    loadMine();
+    const left = Math.max(0, Math.round((night.first - Date.now()) / 1000));
+    const clock = [Math.floor(left / 3600), Math.floor(left % 3600 / 60), left % 60].map((x) => String(x).padStart(2, '0')).join(':');
+    const missing = [];
+    const rows = night.list.map((m) => {
+      const p = S.minePreds[m.id + '|' + S.meId];
+      if (!p) missing.push(he(m.team_a) + ' · ' + he(m.team_b));
+      const t = new Date(m.match_date).toTimeString().slice(0, 5);
+      return `<div class="gm-r oc-mr${p ? '' : ' miss'}"><div class="gm-k oc-mn"><span>${t}</span></div><div class="gm-k oc-pl"${crBg(m)}><span class="gm-ls"><img src="${m.team_a_logo || ''}" alt=""><b class="oc-sc">${p ? p.predicted_score_b + ' - ' + p.predicted_score_a : '?'}</b><img src="${m.team_b_logo || ''}" alt=""></span></div></div>`;
+    }).join('');
+    return `<div class="ov-head mine-h"><b>הניחושים שלי הערב</b></div><div class="mine-cd">עד שריקת הפתיחה <b>${clock}</b></div>` + rows +
+      (missing.length ? `<div class="mine-warn">${missing.length === 1 ? 'חסר לך ניחוש: ' + missing[0] : 'חסרים לך ' + missing.length + ' ניחושים'}</div>` : '');
   }
 
   // ── "who am I" and "what do I need" ──

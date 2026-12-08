@@ -296,7 +296,7 @@ body.ov-mode .ocv-clock.oc-in .oc-face > .ov-head { transition: opacity .35s eas
 /* ── the card's look on the floating screen: light gradient frosted glass (picked from the glass demos, #3) ──
    a frost glow from the top corner over a see-through deep blue; the plates inside are darker glass.
    No real blur: the floating screen sits over another app and can't blur its picture. */
-body.ov-mode .ov-card { background: linear-gradient(165deg, rgba(255,255,255,.2), rgba(255,255,255,.09) 45%, transparent), linear-gradient(180deg, rgba(36,54,94,.46), rgba(19,30,58,.62)) !important; border: 1px solid rgba(255,255,255,.34) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.49), 0 16px 40px rgba(0,0,0,.45) !important; }
+body.ov-mode .ov-card { background: linear-gradient(165deg, rgba(255,255,255,.1), rgba(255,255,255,.04) 45%, transparent), linear-gradient(180deg, rgba(24,38,72,.66), rgba(12,20,42,.78)) !important; /* a touch darker than the first glass */ border: 1px solid rgba(255,255,255,.34) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.49), 0 16px 40px rgba(0,0,0,.45) !important; }
 body.ov-mode .gm-k, body.ov-mode .grp .row:not(.ovt-up) .nm, body.ov-mode .grp .row .pt { background: rgba(4,10,26,.6) !important; border: 1px solid rgba(255,255,255,.18) !important; }
 
 /* ── one card: a goal in the matches side (v3.5) ──
@@ -450,3 +450,11 @@ body.ov-mode .gl-g .oc-mr.goal { height: 78px; }
 body.ov-mode .oc-m .oc-mr.goal .oc-pl.gm-k::after, body.ov-mode .gl-h .oc-m .oc-mr.goal .oc-pl.gm-k::after { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
   background: var(--rl) left -8px center / 66px no-repeat, var(--rr) right -8px center / 66px no-repeat; opacity: .85; transition: none; }
 body.ov-mode .oc-mr.goal .oc-mn::after { display: none; }
+
+/* ===== the floating card before kick-off, "my predictions tonight": the rows are the live results' rows ===== */
+.oc-m .mine-cd { display: flex; align-items: center; justify-content: center; gap: 8px; height: 34px; margin-bottom: 8px; border-radius: 8px;
+  background: rgba(4,10,26,.6); border: 1px solid rgba(255,255,255,.18); color: #cbd5e1; font: 700 15px var(--txt); }
+.oc-m .mine-cd b { font: 900 21px/1 var(--num); color: #fff; direction: ltr; }
+.oc-m .oc-mr.miss .oc-sc { color: rgba(255,255,255,.45); }
+.oc-m .mine-warn { margin-top: 2px; padding: 5px 8px; border-radius: 8px; background: rgba(255,77,94,.18); color: #ffc2c8; font: 700 14px var(--txt); text-align: center; }
+.oc-m .ov-head.mine-h b { white-space: nowrap; font-size: 19px; }
