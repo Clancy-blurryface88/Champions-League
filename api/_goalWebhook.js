@@ -10,6 +10,7 @@
 // an idempotency key, so GOAL's retries (and two matches finishing together)
 // never send the same push twice.
 import crypto from 'crypto';
+import { waitUntil } from '@vercel/functions';
 import { TEAM_BY_GOAL_ID } from '../src/data/goalTeamIds.js';
 import { calculateScore } from '../src/utils/scoring.js';
 import { participants, latestPredictions, sendPersonal } from './_personal.js';
@@ -501,18 +502,23 @@ export async function goalWebhookHandler(req, res) {
   const fixtureId = data.fixtureId || data.fixture?.id || data.matchId || data.id;
   console.log('[goal-webhook]', event.event, JSON.stringify(data).slice(0, 800));
 
-  // Always answer 200 once the signature checks out — every GOAL retry costs
-  // quota, and a failure here won't succeed on a retry anyway.
-  try {
-    if (!fixtureId) return res.status(200).json({ skipped: 'no fixture id' });
-    let out = { ignored: event.event };
-    if (event.event === 'goal.scored') out = await onGoal(fixtureId, data, 'live');
-    else if (event.event === 'score.changed') out = await onScoreChanged(fixtureId, data, 'live');
-    else if (event.event === 'match.finished') out = await onFinished(fixtureId, 'live');
-    console.log('[goal-webhook] result', JSON.stringify(out).slice(0, 500));
-    return res.status(200).json({ ok: true });
-  } catch (e) {
-    console.error('[goal-webhook] error', e.message);
-    return res.status(200).json({ ok: false });
-  }
+  // Answer 200 at once and do the work after the response (waitUntil). GOAL
+  // gives a webhook 8s and turns it off after 20 failures in a row; the VAR
+  // check alone waits 45s, and GOAL also fires score.changed at every kickoff,
+  // so answering after the work got the webhook disabled (24.11 → 8.12, no
+  // goal pushes in between). A failure here won't succeed on a retry anyway.
+  if (!fixtureId) return res.status(200).json({ skipped: 'no fixture id' });
+  const work = async () => {
+    try {
+      let out = { ignored: event.event };
+      if (event.event === 'goal.scored') out = await onGoal(fixtureId, data, 'live');
+      else if (event.event === 'score.changed') out = await onScoreChanged(fixtureId, data, 'live');
+      else if (event.event === 'match.finished') out = await onFinished(fixtureId, 'live');
+      console.log('[goal-webhook] result', JSON.stringify(out).slice(0, 500));
+    } catch (e) {
+      console.error('[goal-webhook] error', e.message);
+    }
+  };
+  waitUntil(work());
+  return res.status(200).json({ ok: true });
 }
